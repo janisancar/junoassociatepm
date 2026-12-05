@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Juno · weekly recommendations (prototype)</title>
+<style>
+  :root{
+    --bg:#f6f7f9; --card:#fff; --ink:#1c2430; --muted:#5d6877; --line:#e1e5ea;
+    --accent:#0b5fff; --good:#13795b; --warn:#a85a00; --bad:#b3261e;
+    --good-bg:#e5f5ee; --warn-bg:#fff2de; --bad-bg:#fde8e6; --accent-bg:#e8f0ff;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font:15px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--ink);background:var(--bg)}
+  header{background:#fff;border-bottom:1px solid var(--line);padding:16px 28px;display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+  header h1{font-size:18px;margin:0}
+  .sub{color:var(--muted);font-size:13px}
+  .tag{display:inline-block;font-size:12px;padding:2px 8px;border-radius:999px;background:var(--accent-bg);color:var(--accent);font-weight:600}
+  .proto{margin-left:auto;font-size:12px;background:var(--warn-bg);color:var(--warn);padding:4px 10px;border-radius:6px}
+  .layout{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:24px;max-width:1200px;margin:24px auto;padding:0 24px}
+  @media(max-width:900px){.layout{grid-template-columns:1fr}}
+  .toolbar{display:flex;gap:8px;margin-bottom:14px;flex-wrap:wrap;align-items:center}
+  .toolbar button{border:1px solid var(--line);background:#fff;border-radius:999px;padding:6px 14px;cursor:pointer;font:inherit;font-size:13px}
+  .toolbar button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+  .count{margin-left:auto;color:var(--muted);font-size:13px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px 20px;margin-bottom:16px}
+  .card.accepted{border-color:var(--good);box-shadow:0 0 0 1px var(--good) inset}
+  .card.rejected{opacity:.65}
+  .top{display:flex;gap:12px;align-items:flex-start}
+  .rank{width:28px;height:28px;border-radius:50%;background:var(--ink);color:#fff;display:grid;place-items:center;font-weight:700;font-size:13px;flex:none}
+  .top h2{font-size:16px;margin:0 0 4px}
+  .meta{display:flex;gap:8px;flex-wrap:wrap;align-items:center;font-size:12px;color:var(--muted)}
+  .pill{padding:2px 8px;border-radius:999px;font-weight:600;font-size:12px}
+  .pill.up{background:var(--good-bg);color:var(--good)}
+  .pill.keep{background:var(--accent-bg);color:var(--accent)}
+  .pill.new{background:var(--warn-bg);color:var(--warn)}
+  .conf{margin-left:auto;text-align:right;font-size:12px;color:var(--muted);flex:none}
+  .bar{width:90px;height:6px;border-radius:3px;background:var(--line);margin-top:4px;overflow:hidden;margin-left:auto}
+  .bar i{display:block;height:100%;background:var(--accent)}
+  .why{margin:12px 0 4px}
+  .label{font-size:12px;text-transform:none;color:var(--muted);font-weight:600;margin:12px 0 4px}
+  .evidence{border-left:3px solid var(--line);padding:2px 0 2px 12px;margin:6px 0;font-size:14px}
+  .evidence.target{border-left-color:var(--accent)}
+  .evidence small{display:block;color:var(--muted);font-size:12px}
+  .trade{background:var(--bg);border-radius:8px;padding:8px 12px;font-size:14px}
+  .actions{display:flex;gap:8px;margin-top:14px;flex-wrap:wrap;align-items:center}
+  button.btn{border:1px solid var(--line);background:#fff;border-radius:8px;padding:7px 14px;cursor:pointer;font:inherit;font-size:14px}
+  button.btn:hover{border-color:var(--ink)}
+  button.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+  button.good{background:var(--good);border-color:var(--good);color:#fff}
+  .status{font-size:13px;color:var(--muted)}
+  .confirm{margin-top:12px;background:var(--good-bg);border:1px solid #b7e0cf;border-radius:8px;padding:12px 14px;font-size:14px}
+  .confirm pre{margin:8px 0;background:#fff;border:1px solid var(--line);border-radius:6px;padding:8px 10px;font:12.5px/1.5 ui-monospace,Consolas,monospace;white-space:pre-wrap}
+  .ask{margin-top:10px;display:flex;gap:8px}
+  .ask input{flex:1;border:1px solid var(--line);border-radius:8px;padding:7px 10px;font:inherit}
+  .reply{margin-top:8px;background:var(--accent-bg);border-radius:8px;padding:8px 12px;font-size:14px}
+  aside .panel{background:#fff;border:1px solid var(--line);border-radius:12px;padding:16px;margin-bottom:16px}
+  aside h3{font-size:14px;margin:0 0 8px}
+  aside ul{margin:0;padding-left:18px;font-size:14px}
+  aside li{margin-bottom:6px}
+  .perm{display:grid;grid-template-columns:1fr auto;gap:6px 10px;font-size:14px}
+  .perm b{font-weight:600}
+  .t{font-size:12px;font-weight:700;padding:1px 8px;border-radius:999px;text-align:center}
+  .t.auto{background:var(--good-bg);color:var(--good)}
+  .t.confirm{background:var(--warn-bg);color:var(--warn)}
+  .t.blocked{background:var(--bad-bg);color:var(--bad)}
+  .flag{background:var(--warn-bg);border-radius:8px;padding:8px 10px;font-size:13px;margin-bottom:8px}
+  .q{font-size:13px;margin-bottom:10px}
+  .q input{width:100%;margin-top:4px;border:1px solid var(--line);border-radius:6px;padding:6px 8px;font:inherit;font-size:13px}
+  .done{color:var(--good);font-size:13px;margin-top:4px}
+  .muted{color:var(--muted);font-size:13px}
+  .empty{padding:30px;text-align:center;color:var(--muted)}
+</style>
+</head>
+<body>
+<header>
+  <h1>Juno</h1>
+  <span class="tag">Weekly run · week of Dec 1</span>
+  <span class="sub">Compared 3 new discovery meetings against 41 existing ones and 58 open product tickets</span>
+  <span class="proto">Prototype · sample data only</span>
+</header>
+
+<div class="layout">
+  <main>
+    <div class="toolbar" id="filters">
+      <button class="on" data-f="all">All</button>
+      <button data-f="pending">Needs review</button>
+      <button data-f="accepted">Accepted</button>
+      <button data-f="rejected">Rejected</button>
+      <span class="count" id="count"></span>
+    </div>
+    <div id="list"></div>
+  </main>
+
+  <aside>
+    <div class="panel">
+      <h3>What changed since last run</h3>
+      <ul>
+        <li><b>Rising:</b> Reviewers re-typing corrections by hand (2 → 5 mentions)</li>
+        <li><b>New:</b> Resubmittals missing a visible diff between versions</li>
+        <li><b>Fading:</b> Fee estimate requests (no new mentions in 6 weeks)</li>
+      </ul>
+    </div>
+
+    <div class="panel">
+      <h3>Couldn't connect to the backlog</h3>
+      <div class="flag"><b>Code edition lookup.</b> 3 applicants asked for it, but I found no ticket that covers it. The closest, RS-231, is about code search inside the viewer, which is a different need. Worth a new ticket?</div>
+      <div class="muted">Ignored on purpose: 17 backend and system maintenance tickets.</div>
+    </div>
+
+    <div class="panel">
+      <h3>Questions for you</h3>
+      <div class="q" id="q1">RS-198 "Improve review workflow." Is this about speeding up the reviewer's own pass, or about the handoff back to the applicant?
+        <input placeholder="Type an answer and press Enter">
+      </div>
+      <div class="q" id="q2">RS-244 has no description. Is it meant to solve the "where is my submittal" complaint from applicants?
+        <input placeholder="Type an answer and press Enter">
+      </div>
+    </div>
+
+    <div class="panel">
+      <h3>What Juno can do on its own</h3>
+      <div class="perm">
+        <b>Read</b><span class="t auto">auto</span>
+        <b>Draft</b><span class="t auto">auto</span>
+        <b>Write</b><span class="t confirm">confirm</span>
+        <b>Send</b><span class="t blocked">blocked</span>
+      </div>
+    </div>
+  </aside>
+</div>
+
+<script>
+const recs = [
+  {
+    id:1, title:"Move bulk comment export up for the next sprint", action:"up", ticket:"RS-172", from:"Priority 9", to:"Priority 2",
+    conf:86, target:true,
+    why:"Reviewers keep re-typing correction comments into their own systems. This ticket removes that step and is the most repeated pain point in the last three weeks.",
+    evidence:[
+      {q:"I copy every comment into a spreadsheet so the applicant can sort them. It takes me an hour per plan set.", who:"Plan examiner", mtg:"Discovery · Nov 18", t:true},
+      {q:"Our office re-keys comments into our permit system. There's no export.", who:"Building official", mtg:"Discovery · Nov 25", t:true},
+      {q:"Honestly, I'd just want the comments in one list I can hand to my engineer.", who:"Architect (applicant)", mtg:"Discovery · Dec 2", t:false}
+    ],
+    mentions:"5 of 9 reviewer meetings, 1 of 8 applicant meetings",
+    trade:"Costs about 5 points of work. Delays RS-190 (saved search filters), which only 1 meeting mentioned."
+  },
+  {
+    id:2, title:"Keep the resubmittal comparison view as a top priority", action:"keep", ticket:"RS-205", from:"Priority 1", to:"Priority 1",
+    conf:78, target:true,
+    why:"Applicants and reviewers both say they can't tell what changed between versions. The ticket already covers the core need, so no change is needed.",
+    evidence:[
+      {q:"Every round I have to flip between two PDFs to find what the architect actually changed.", who:"Plan examiner", mtg:"Discovery · Dec 2", t:true},
+      {q:"We don't know if the reviewer will see that we fixed it.", who:"Architect (applicant)", mtg:"Discovery · Nov 25", t:false}
+    ],
+    mentions:"4 of 9 reviewer meetings, 3 of 8 applicant meetings",
+    trade:"No tradeoff. This is already the top item."
+  },
+  {
+    id:3, title:"Create a new ticket for applicant-facing status tracking", action:"new", ticket:"New (draft)", from:"Not in backlog", to:"Suggest Priority 5",
+    conf:61, target:false,
+    why:"Applicants ask \"where is my submittal\" in most meetings, but the only related ticket, RS-244, has no description, so I can't confirm it covers this.",
+    evidence:[
+      {q:"I call the office twice a week just to find out if anyone has opened it.", who:"Architect (applicant)", mtg:"Discovery · Nov 18", t:false},
+      {q:"My client keeps asking me for a status and I have nothing to tell them.", who:"Project manager (applicant)", mtg:"Discovery · Dec 2", t:false}
+    ],
+    mentions:"4 of 8 applicant meetings, 0 of 9 reviewer meetings",
+    trade:"Applicants are not the main target persona right now, so I kept this lower. Confidence is lower because RS-244 may already cover it."
+  }
+];
+
+const state = {}; recs.forEach(r=>state[r.id]={s:"pending"});
+let filter="all";
+
+function pillClass(a){return a==="up"?"up":a==="keep"?"keep":"new"}
+function pillText(a){return a==="up"?"Move up":a==="keep"?"Keep":"New ticket"}
+
+function render(){
+  const list=document.getElementById("list"); list.innerHTML="";
+  const shown=recs.filter(r=>filter==="all"||state[r.id].s===filter);
+  document.getElementById("count").textContent =
+    Object.values(state).filter(x=>x.s==="accepted").length+" accepted · "+
+    Object.values(state).filter(x=>x.s==="rejected").length+" rejected · "+
+    Object.values(state).filter(x=>x.s==="pending").length+" to review";
+  if(!shown.length){list.innerHTML='<div class="empty">Nothing here.</div>';return}
+  shown.forEach(r=>{
+    const st=state[r.id];
+    const el=document.createElement("div");
+    el.className="card "+(st.s==="accepted"?"accepted":st.s==="rejected"?"rejected":"");
+    el.innerHTML=`
+      <div class="top">
+        <div class="rank">${r.id}</div>
+        <div style="flex:1;min-width:0">
+          <h2>${r.title}</h2>
+          <div class="meta">
+            <span class="pill ${pillClass(r.action)}">${pillText(r.action)}</span>
+            <span>${r.ticket}</span><span>·</span><span>${r.from} → ${r.to}</span>
+          </div>
+        </div>
+        <div class="conf">Confidence ${r.conf}%<div class="bar"><i style="width:${r.conf}%"></i></div></div>
+      </div>
+      <p class="why"><b>Why:</b> ${r.why}</p>
+      <div class="label">What customers said (${r.mentions})</div>
+      ${r.evidence.map(e=>`<div class="evidence ${e.t?"target":""}">“${e.q}”<small>${e.who}${e.t?" · target persona":""} · ${e.mtg}</small></div>`).join("")}
+      <div class="label">Tradeoff</div>
+      <div class="trade">${r.trade}</div>
+      <div class="actions">
+        ${st.s==="pending"?`
+          <button class="btn good" data-a="accept">Accept</button>
+          <button class="btn" data-a="reject">Reject</button>
+          <button class="btn" data-a="ask">Ask Juno why</button>`
+        :`<span class="status">${st.s==="accepted"?"You accepted this.":"You rejected this."}</span>
+          <button class="btn" data-a="undo">Undo</button>`}
+      </div>
+      ${st.ask?`<div class="ask"><input placeholder="Ask a follow-up question"><button class="btn primary" data-a="send">Ask</button></div>`:""}
+      ${st.reply?`<div class="reply"><b>Juno:</b> ${st.reply}</div>`:""}
+      ${st.s==="accepted"?confirmBox(r,st):""}
+    `;
+    el.querySelectorAll("[data-a]").forEach(b=>b.onclick=()=>act(r,b.dataset.a,el));
+    el.querySelectorAll(".confirm [data-w]").forEach(b=>b.onclick=()=>{st.written=b.dataset.w==="yes";st.decided=true;render()});
+    list.appendChild(el);
+  });
+}
+
+function confirmBox(r,st){
+  if(st.decided) return `<div class="confirm">${st.written?"Written to Jira after your confirmation. Juno didn't send anything to anyone.":"Not written. The draft stays here for you."}</div>`;
+  return `<div class="confirm"><b>Draft ready.</b> Writing to Jira needs your OK.
+    <pre>${r.ticket==="New (draft)"?"Create ticket: Applicant-facing submittal status tracking\nPriority: suggest 5\nLinks: 4 applicant meeting notes":"Update "+r.ticket+"\nPriority: "+r.from+" → "+r.to+"\nComment: Evidence summary and links to 3 meeting notes"}</pre>
+    <button class="btn good" data-w="yes">Confirm write</button> <button class="btn" data-w="no">Not now</button></div>`;
+}
+
+function act(r,a,el){
+  const st=state[r.id];
+  if(a==="accept"){st.s="accepted"}
+  if(a==="reject"){st.s="rejected"}
+  if(a==="undo"){st.s="pending";st.decided=false;st.written=false}
+  if(a==="ask"){st.ask=true}
+  if(a==="send"){
+    const v=el.querySelector(".ask input").value.trim(); if(!v)return;
+    st.reply="Sample reply. In the real version, I'd answer from the transcripts and tickets and cite them. Your question was: “"+v+"”";
+  }
+  render();
+}
+
+document.getElementById("filters").onclick=e=>{
+  const b=e.target.closest("button[data-f]"); if(!b)return;
+  filter=b.dataset.f;
+  document.querySelectorAll("#filters button").forEach(x=>x.classList.toggle("on",x===b));
+  render();
+};
+
+["q1","q2"].forEach(id=>{
+  const box=document.getElementById(id), inp=box.querySelector("input");
+  inp.addEventListener("keydown",e=>{
+    if(e.key==="Enter"&&inp.value.trim()){
+      inp.outerHTML='<div class="done">Thanks. I\'ll use that in the next run.</div>';
+    }
+  });
+});
+
+render();
+</script>
+</body>
+</html>
