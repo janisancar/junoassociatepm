@@ -40,6 +40,9 @@
   .trend.new{background:var(--warn-bg);color:var(--warn)}
   .trend.steady{background:var(--accent-bg);color:var(--accent)}
   .trend.fading{background:#eceff3;color:var(--muted)}
+  .trend.fresh{background:#fff;border:1px solid var(--line);color:var(--ink)}
+  .cl{font-size:12px;color:var(--muted);margin:4px 0 0}
+  .cl b{color:var(--ink)}
   .pbar{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--muted);margin-top:4px}
   .pbar .lab{width:78px;flex:none}
   .pbar .track{flex:1;height:6px;background:var(--line);border-radius:3px;overflow:hidden}
@@ -49,6 +52,14 @@
   .pbar .num{width:28px;text-align:right;flex:none}
   .links{font-size:12px;color:var(--muted);margin-top:6px}
   .links b{color:var(--ink)}
+
+  details.db{background:#fff;border:1px solid var(--line);border-radius:10px;padding:8px 12px;margin-top:12px}
+  details.db summary{cursor:pointer;font-size:14px;font-weight:600}
+  details.db .tw{overflow-x:auto;margin-top:8px}
+  details.db table{border-collapse:collapse;font-size:12px;width:100%;min-width:640px}
+  details.db th,details.db td{border-bottom:1px solid var(--line);padding:4px 6px;text-align:left;vertical-align:top}
+  details.db th{color:var(--muted);font-weight:600}
+  details.db .cp{margin-top:8px;display:flex;gap:8px;align-items:center}
 
   .toolbar{display:flex;gap:8px;margin:16px 0 12px;flex-wrap:wrap;align-items:center}
   .toolbar button{border:1px solid var(--line);background:#fff;border-radius:999px;padding:6px 14px;cursor:pointer;font:inherit;font-size:13px}
@@ -69,12 +80,15 @@
   .pill.up{background:var(--good-bg);color:var(--good)}
   .pill.keep{background:var(--accent-bg);color:var(--accent)}
   .pill.new{background:var(--warn-bg);color:var(--warn)}
+  .pill.gap{background:var(--bad-bg);color:var(--bad)}
   .chip{border:1px solid var(--line);background:#fff;border-radius:999px;padding:1px 8px;font:inherit;font-size:12px;color:var(--accent);cursor:pointer}
   .scorebig{margin-left:auto;text-align:right;flex:none}
   .scorebig .n{font-size:26px;font-weight:700;line-height:1}
   .scorebig .l{font-size:12px;color:var(--muted)}
   .why{margin:12px 0 4px}
   .label{font-size:12px;color:var(--muted);font-weight:600;margin:14px 0 4px}
+  .amb{background:var(--warn-bg);border-radius:8px;padding:8px 12px;font-size:13px;margin-top:8px}
+  .rule{background:var(--accent-bg);border-radius:8px;padding:8px 12px;font-size:13px;margin-top:8px}
 
   .score{background:var(--bg);border-radius:10px;padding:10px 12px}
   .score .formula{font-size:12px;color:var(--muted);margin-bottom:6px}
@@ -138,7 +152,9 @@
 <header>
   <h1>Juno</h1>
   <span class="tag">Weekly run · week of Dec 1</span>
-  <span class="sub">Added 3 new discovery meetings to 14 earlier ones (17 total: 9 with plan reviewers, 8 with applicants) and compared them with 58 open product tickets</span>
+  <span class="sub">Added 3 new interviews to 14 earlier ones (17 total: 9 with plan reviewers, 8 with applicants) and compared only the new feedback with the existing synthesis. 58 open product tickets read.</span>
+  <button class="btn" id="extra">Ask for an extra pass</button>
+  <span class="sub" id="extramsg"></span>
   <span class="proto">Prototype · sample data only</span>
 </header>
 
@@ -151,11 +167,16 @@
     </div>
 
     <h2 class="sec">1 · What customers are saying</h2>
-    <p class="secsub">Themes from all 17 meetings. Our target persona is plan reviewers. Select a theme to see the recommendation it led to.</p>
+    <p class="secsub">Themes from all 17 interviews. Our target persona is plan reviewers. Counts use different clients, not repeat mentions. Select a theme to see the recommendation it led to.</p>
     <div class="themes" id="themes"></div>
+    <details class="db">
+      <summary>Insights database (same fields every week, ready for Confluence and Jira)</summary>
+      <div class="tw"><table id="dbtable"></table></div>
+      <div class="cp"><button class="btn" id="copyjson">Copy as JSON</button><span class="sub" id="copymsg"></span></div>
+    </details>
 
     <h2 class="sec">2 · Juno's recommendations</h2>
-    <p class="secsub">Each one shows the evidence, how the priority score was built, and the tradeoff.</p>
+    <p class="secsub">Each one shows the evidence, how the priority score was built, what is unclear, and the tradeoff.</p>
     <div class="toolbar" id="filters">
       <button class="on" data-f="all">All</button>
       <button data-f="pending">Needs review</button>
@@ -170,17 +191,34 @@
     <div class="two">
       <div class="panel">
         <h3>Couldn't connect to the backlog</h3>
-        <div class="flag"><b>Code edition lookup.</b> 3 applicants asked for it, but I found no ticket that covers it. The closest, RS-231, is about code search inside the viewer, which is a different need. Worth a new ticket?</div>
+        <div class="flag"><b>Code edition lookup.</b> 3 different clients asked for it and no ticket covers it. I turned it into recommendation 4 so it doesn't get lost.</div>
         <div class="muted">Ignored on purpose: 17 backend and system maintenance tickets.</div>
       </div>
       <div class="panel">
+        <h3>Not tied to a customer need</h3>
+        <div class="flag"><b>RS-150 Dark mode for viewer.</b> No client mentioned it in 17 interviews. I haven't changed it. Worth a look at sprint planning.</div>
+        <div class="muted">Also set aside: fee estimate requests (1 client, no conflict with current work).</div>
+      </div>
+    </div>
+    <div class="two">
+      <div class="panel">
         <h3>Questions for you</h3>
         <div class="q" id="q1">RS-198 "Improve review workflow." Is this about speeding up the reviewer's own pass, or about the handoff back to the applicant?
+          <div class="muted">I've asked twice already, so I've paused on this ticket until you answer.</div>
           <input placeholder="Type an answer and press Enter">
         </div>
         <div class="q" id="q2">RS-244 has no description. Is it meant to solve the "where is my submittal" complaint from applicants?
           <input placeholder="Type an answer and press Enter">
         </div>
+      </div>
+      <div class="panel">
+        <h3>What Juno remembers</h3>
+        <ul>
+          <li>Who said what: 9 plan reviewer and 8 applicant interviews, so I can keep weighting the target persona.</li>
+          <li>How your team manages the backlog (sprint planning every two weeks).</li>
+          <li>How the focus of customer feedback is shifting week to week.</li>
+        </ul>
+        <div class="muted" style="margin-top:6px">You decide when anything expires. In two months I'll ask whether to keep it.</div>
       </div>
     </div>
     <div class="panel">
@@ -191,6 +229,7 @@
         <b>Write</b><span class="t confirm">confirm</span>
         <b>Send</b><span class="t blocked">blocked</span>
       </div>
+      <div class="muted" style="margin-top:8px">Even when 10 or more clients raise something and a ticket clearly matches, Juno drafts the change and waits for your OK. Nothing is created or edited without it.</div>
     </div>
   </main>
 
@@ -210,12 +249,20 @@
 <script>
 const REV=9, APP=8;
 
+/* Rule tiers from the agent control panel: 10+ clients, fewer than 5, one client. 5 to 9 has no written rule yet. */
+function tier(clients){
+  if(clients>=10) return {label:"10 or more clients", text:"Eligible for a priority change. Juno still waits for your OK."};
+  if(clients>=5)  return {label:"5 to 9 clients", text:"Surfaced for your review. There's no written rule for this range yet."};
+  if(clients>=2)  return {label:"Fewer than 5 clients", text:"Always surfaced for your review."};
+  return {label:"1 client", text:"Set aside unless it conflicts with current work."};
+}
+
 const themes=[
-  {id:"t1", name:"Re-typing corrections by hand", trend:"rising", trendText:"Rising · 2 → 6 mentions", rev:5, app:1, recs:[1], note:"Linked to RS-172"},
-  {id:"t2", name:"Can't see what changed between versions", trend:"steady", trendText:"Steady · 7 mentions", rev:4, app:3, recs:[2], note:"Linked to RS-205"},
-  {id:"t3", name:"Where is my submittal?", trend:"new", trendText:"New this month · 4 mentions", rev:0, app:4, recs:[3], note:"RS-244 is close, but has no description"},
-  {id:"t4", name:"Code edition lookup", trend:"new", trendText:"New · 3 mentions", rev:0, app:3, recs:[], note:"No ticket covers this yet"},
-  {id:"t5", name:"Fee estimate requests", trend:"fading", trendText:"Fading · no new mentions in 6 weeks", rev:0, app:1, recs:[], note:"No action suggested"}
+  {id:"t1", ins:"INS-001", name:"Re-typing corrections by hand", trend:"rising", trendText:"Rising · 2 → 6 mentions", mentions:6, clients:5, newThis:2, rev:5, app:1, recs:[1], ticket:"RS-172", note:"Linked to RS-172"},
+  {id:"t2", ins:"INS-002", name:"Can't see what changed between versions", trend:"steady", trendText:"Steady · 7 mentions", mentions:7, clients:6, newThis:0, rev:4, app:3, recs:[2], ticket:"RS-205", note:"Linked to RS-205"},
+  {id:"t3", ins:"INS-003", name:"Where is my submittal?", trend:"new", trendText:"New this month · 4 mentions", mentions:4, clients:4, newThis:2, rev:0, app:4, recs:[3], ticket:"RS-244 (unclear)", note:"RS-244 is close, but has no description"},
+  {id:"t4", ins:"INS-004", name:"Code edition lookup", trend:"new", trendText:"New · 3 mentions", mentions:3, clients:3, newThis:1, rev:0, app:3, recs:[4], ticket:"None", note:"Not in the backlog or roadmap"},
+  {id:"t5", ins:"INS-005", name:"Fee estimate requests", trend:"fading", trendText:"Fading · no new mentions in 6 weeks", mentions:1, clients:1, newThis:0, rev:0, app:1, recs:[], ticket:"None", note:"Set aside, no action suggested"}
 ];
 
 const W={mentions:.40, persona:.25, recency:.15, fit:.20};
@@ -223,56 +270,83 @@ const FL={mentions:"Mentions", persona:"Target persona", recency:"Recency", fit:
 
 const recs=[
   {
-    id:1, theme:"t1", title:"Move bulk comment export up for the next sprint", action:"up", ticket:"RS-172", from:9, to:2,
-    conf:86, confNote:"Several reviewers described the same pain, and RS-172 clearly matches it.",
-    why:"Reviewers keep re-typing correction comments into their own systems. This ticket removes that step and is the most repeated pain point in the last three weeks.",
+    id:1, theme:"t1", title:"Move bulk comment export up for the next sprint", action:"up", ticket:"RS-172", from:9, to:2, clients:5,
+    conf:86, confNote:"Several clients described the same pain, and RS-172 clearly matches it.",
+    why:"Reviewers keep re-typing correction comments into their own systems. This ticket removes that step, and it's the most repeated pain point in the last three weeks.",
+    ambiguity:"RS-172 doesn't say whether export is per plan set or per project. Reviewers described it per plan set.",
     factors:{
-      mentions:{v:85, note:"6 mentions across 17 meetings, up from 2 last month"},
-      persona:{v:95, note:"5 of 9 plan reviewer meetings, our target persona"},
+      mentions:{v:85, note:"6 mentions from 5 different clients, up from 2 last month"},
+      persona:{v:95, note:"5 of 9 plan reviewer interviews, our target persona"},
       recency:{v:80, note:"3 of the 6 mentions came in the last 3 weeks"},
       fit:{v:90, note:"RS-172 does exactly this: export all comments in one list"}
     },
     people:{rev:5, app:1},
     evidence:[
-      {q:"I copy every comment into a spreadsheet so the applicant can sort them. It takes me an hour per plan set.", who:"Plan examiner", mtg:"Discovery · Nov 18", t:true},
-      {q:"Our office re-keys comments into our permit system. There's no export.", who:"Building official", mtg:"Discovery · Nov 25", t:true},
-      {q:"Honestly, I'd just want the comments in one list I can hand to my engineer.", who:"Architect (applicant)", mtg:"Discovery · Dec 2", t:false}
+      {q:"I copy every comment into a spreadsheet so the applicant can sort them. It takes me an hour per plan set.", who:"Plan examiner", c:"Client C-07", i:"#12", mtg:"Nov 18", t:true},
+      {q:"Our office re-keys comments into our permit system. There's no export.", who:"Building official", c:"Client C-11", i:"#14", mtg:"Nov 25", t:true},
+      {q:"Honestly, I'd just want the comments in one list I can hand to my engineer.", who:"Architect (applicant)", c:"Client C-05", i:"#17", mtg:"Dec 2", t:false}
     ],
-    trade:"Costs about 5 points of work. Pushes RS-190 (saved search filters) down two places. Only 1 meeting mentioned RS-190."
+    trade:"Costs about 5 points of work. Pushes RS-190 (saved search filters) down two places. Only 1 interview mentioned RS-190.",
+    draft:"Update RS-172\nPriority: rank 9 → 2\nComment: Evidence summary and links to 5 client interviews"
   },
   {
-    id:2, theme:"t2", title:"Keep the resubmittal comparison view as a top priority", action:"keep", ticket:"RS-205", from:1, to:1,
-    conf:78, confNote:"Both sides raise it, but the ticket may not cover the applicant's side (seeing that a fix was noticed).",
+    id:2, theme:"t2", title:"Keep the resubmittal comparison view as a top priority", action:"keep", ticket:"RS-205", from:1, to:1, clients:6,
+    conf:78, confNote:"Both sides raise it, but the ticket may not cover the applicant's side.",
     why:"Applicants and reviewers both say they can't tell what changed between versions. The ticket already covers the core need, so no change is needed.",
+    ambiguity:"RS-205 may not cover the applicant's side: seeing that a fix was noticed. I can't tell from the ticket.",
     factors:{
-      mentions:{v:70, note:"7 mentions across 17 meetings, steady over time"},
-      persona:{v:85, note:"4 of 9 plan reviewer meetings"},
+      mentions:{v:70, note:"7 mentions from 6 different clients, steady over time"},
+      persona:{v:85, note:"4 of 9 plan reviewer interviews"},
       recency:{v:60, note:"No recent spike, mentioned at a steady rate"},
       fit:{v:95, note:"RS-205 already covers the core need"}
     },
     people:{rev:4, app:3},
     evidence:[
-      {q:"Every round I have to flip between two PDFs to find what the architect actually changed.", who:"Plan examiner", mtg:"Discovery · Dec 2", t:true},
-      {q:"We don't know if the reviewer will see that we fixed it.", who:"Architect (applicant)", mtg:"Discovery · Nov 25", t:false}
+      {q:"Every round I have to flip between two PDFs to find what the architect actually changed.", who:"Plan examiner", c:"Client C-09", i:"#16", mtg:"Dec 2", t:true},
+      {q:"We don't know if the reviewer will see that we fixed it.", who:"Architect (applicant)", c:"Client C-03", i:"#13", mtg:"Nov 25", t:false}
     ],
-    trade:"No tradeoff. This is already the top item."
+    trade:"No tradeoff. This is already the top item.",
+    draft:"Comment on RS-205\nNo priority change\nComment: Evidence summary and links to 6 client interviews"
   },
   {
-    id:3, theme:"t3", title:"Create a new ticket for applicant-facing status tracking", action:"new", ticket:"New (draft)", from:null, to:5,
+    id:3, theme:"t3", title:"Create a new ticket for applicant-facing status tracking", action:"new", ticket:"New (draft)", from:null, to:5, clients:4,
+    newTitle:"Applicant status tracking",
     conf:61, confNote:"RS-244 may already cover this, but it has no description, so I can't confirm.",
-    why:"Applicants ask \"where is my submittal\" in many meetings, but the only related ticket, RS-244, has no description, so I can't confirm it covers this.",
+    why:"Applicants ask \"where is my submittal\" across 4 different clients, and nothing in the backlog clearly covers it. The only related ticket, RS-244, has no description.",
+    ambiguity:"RS-244 has no description, so I can't tell whether it overlaps. A new ticket might duplicate it.",
     factors:{
-      mentions:{v:55, note:"4 mentions, all from applicants"},
-      persona:{v:30, note:"0 of 9 plan reviewer meetings, so not our target persona"},
+      mentions:{v:55, note:"4 mentions from 4 different clients, all applicants"},
+      persona:{v:30, note:"0 of 9 plan reviewer interviews, so not our target persona"},
       recency:{v:85, note:"All 4 mentions are new this month"},
       fit:{v:40, note:"Only RS-244 is close, and it has no description"}
     },
     people:{rev:0, app:4},
     evidence:[
-      {q:"I call the office twice a week just to find out if anyone has opened it.", who:"Architect (applicant)", mtg:"Discovery · Nov 18", t:false},
-      {q:"My client keeps asking me for a status and I have nothing to tell them.", who:"Project manager (applicant)", mtg:"Discovery · Dec 2", t:false}
+      {q:"I call the office twice a week just to find out if anyone has opened it.", who:"Architect (applicant)", c:"Client C-02", i:"#11", mtg:"Nov 18", t:false},
+      {q:"My client keeps asking me for a status and I have nothing to tell them.", who:"Project manager (applicant)", c:"Client C-12", i:"#18", mtg:"Dec 2", t:false}
     ],
-    trade:"Applicants are not the main target persona right now, so I kept this lower. Confidence is lower because RS-244 may already cover it."
+    trade:"Applicants are not the main target persona right now, so I kept this lower. Confidence is lower because RS-244 may already cover it.",
+    draft:"Create ticket: Applicant-facing submittal status tracking\nPriority: suggest 5\nLinks: 4 client interviews"
+  },
+  {
+    id:4, theme:"t4", title:"Add a ticket for code edition lookup", action:"new", ticket:"New (draft)", from:null, to:8, clients:3,
+    newTitle:"Code edition lookup",
+    conf:55, confNote:"Three clients asked, but I'm unsure what form they want.",
+    why:"3 different clients asked for it, and nothing in the backlog or roadmap covers it. With fewer than 5 clients I always bring it to you, and I'm calling it out because it's missing from the plan.",
+    ambiguity:"I can't tell whether applicants want this inside the viewer (like RS-231) or as a separate lookup by jurisdiction. Worth asking them.",
+    factors:{
+      mentions:{v:45, note:"3 mentions from 3 different clients, all applicants"},
+      persona:{v:30, note:"0 of 9 plan reviewer interviews, so not our target persona"},
+      recency:{v:90, note:"All 3 mentions are new, 1 from this week"},
+      fit:{v:10, note:"No ticket covers it. RS-231 is code search inside the viewer, a different need"}
+    },
+    people:{rev:0, app:3},
+    evidence:[
+      {q:"Every jurisdiction is on a different code edition. I dig through their website to find which one applies.", who:"Architect (applicant)", c:"Client C-04", i:"#15", mtg:"Nov 25", t:false},
+      {q:"I just need to know which code edition applies to this site before I start.", who:"Project manager (applicant)", c:"Client C-12", i:"#18", mtg:"Dec 2", t:false}
+    ],
+    trade:"Low priority for now because only applicants asked and it needs scoping first. The cost of leaving it out is that applicants keep looking this up by hand.",
+    draft:"Create ticket: Code edition lookup by jurisdiction\nPriority: suggest 8\nLinks: 3 client interviews"
   }
 ];
 recs.forEach(r=>{
@@ -307,13 +381,33 @@ function renderThemes(){
     <button class="theme ${themeSel===t.id?"sel":""}" data-t="${t.id}">
       <h4>${t.name}</h4>
       <span class="trend ${t.trend}">${t.trendText}</span>
+      ${t.newThis?`<span class="trend fresh">+${t.newThis} from this week's interviews</span>`:""}
+      <div class="cl"><b>${t.clients} ${t.clients===1?"client":"different clients"}</b> · ${t.mentions} ${t.mentions===1?"mention":"mentions"}</div>
       ${pbar("Reviewers",t.rev,REV,"rev")}
       ${pbar("Applicants",t.app,APP,"app")}
       <div class="links">${t.recs.length?`<b>→ Recommendation ${t.recs.join(", ")}</b> · `:""}${t.note}</div>
+      <div class="links"><b>${tier(t.clients).label}.</b> ${tier(t.clients).text}</div>
     </button>`).join("");
   document.querySelectorAll(".theme").forEach(b=>b.onclick=()=>{
     themeSel=themeSel===b.dataset.t?null:b.dataset.t; renderAll();
   });
+}
+
+function insightRows(){
+  return themes.map(t=>{
+    const r=t.recs.length?recs.find(x=>x.id===t.recs[0]):null;
+    return {
+      insight_id:t.ins, theme:t.name, mentions:t.mentions, clients:t.clients,
+      reviewer_interviews:t.rev+"/"+REV, applicant_interviews:t.app+"/"+APP,
+      trend:t.trend, linked_ticket:t.ticket, rule:tier(t.clients).label,
+      ambiguity:r?r.ambiguity:"None flagged", confidence:r?r.conf/100:null
+    };
+  });
+}
+function renderDb(){
+  const rows=insightRows(), cols=Object.keys(rows[0]);
+  $("dbtable").innerHTML="<tr>"+cols.map(c=>`<th>${c}</th>`).join("")+"</tr>"+
+    rows.map(r=>"<tr>"+cols.map(c=>`<td>${r[c]===null?"":r[c]}</td>`).join("")+"</tr>").join("");
 }
 
 function scoreBlock(r){
@@ -322,7 +416,7 @@ function scoreBlock(r){
       <span class="track"><i style="width:${r.factors[k].v}%"></i></span><b>${r.factors[k].v}</b>
       <div class="fnote">${r.factors[k].note}</div></div>`).join("");
   return `<div class="score">
-    <div class="formula">Priority score = 40% mentions + 25% target persona + 15% recency + 20% ticket fit. Each part is scored 0 to 100.</div>
+    <div class="formula">Priority score = 40% mentions + 25% target persona + 15% recency + 20% ticket fit. Each part is scored 0 to 100. Mentions count different clients more than repeats.</div>
     ${rows}
     <div class="confline"><span class="c">Confidence ${r.conf}%</span> · how sure Juno is that the evidence and ticket really match. ${r.confNote}</div>
   </div>`;
@@ -331,7 +425,7 @@ function scoreBlock(r){
 function confirmBox(r,st){
   if(st.decided) return `<div class="confirm">${st.written?"Written to Jira after your confirmation. Juno didn't send anything to anyone.":"Not written. The draft stays here for you."}</div>`;
   return `<div class="confirm"><b>Draft ready.</b> Writing to Jira needs your OK.
-    <pre>${r.action==="new"?"Create ticket: Applicant-facing submittal status tracking\nPriority: suggest 5\nLinks: 4 applicant meeting notes":"Update "+r.ticket+"\nPriority: "+(r.from)+" → "+r.to+"\nComment: Evidence summary and links to 3 meeting notes"}</pre>
+    <pre>${r.draft}</pre>
     <button class="btn good" data-w="yes">Confirm write</button> <button class="btn" data-w="no">Not now</button></div>`;
 }
 
@@ -343,9 +437,9 @@ function renderList(){
   const vals=Object.values(state);
   $("count").textContent=vals.filter(x=>x.s==="accepted").length+" accepted · "+vals.filter(x=>x.s==="rejected").length+" rejected · "+vals.filter(x=>x.s==="pending").length+" to review";
   const shown=recs.filter(r=>(filter==="all"||state[r.id].s===filter)&&(!th||th.recs.includes(r.id)));
-  if(!shown.length){list.innerHTML='<div class="empty">'+(th&&!th.recs.length?"This theme has no recommendation yet. "+th.note+".":"Nothing here.")+'</div>';return}
+  if(!shown.length){list.innerHTML='<div class="empty">'+(th&&!th.recs.length?"This theme has no recommendation. "+th.note+".":"Nothing here.")+'</div>';return}
   shown.forEach(r=>{
-    const st=state[r.id], rt=themes.find(t=>t.id===r.theme);
+    const st=state[r.id], rt=themes.find(t=>t.id===r.theme), tr=tier(r.clients);
     const el=document.createElement("div");
     el.id="rec-"+r.id;
     el.className="card "+(st.s==="accepted"?"accepted":st.s==="rejected"?"rejected":"");
@@ -356,21 +450,24 @@ function renderList(){
           <h3>${r.title}</h3>
           <div class="meta">
             <span class="pill ${pillClass(r.action)}">${pillText(r.action)}</span>
+            ${r.action==="new"?'<span class="pill gap">Missing from backlog and roadmap</span>':""}
             <span>${r.ticket}</span><span>·</span>
-            <span>${r.from?"Rank "+r.from+" → "+r.to:"Not in backlog → suggest rank "+r.to}</span>
+            <span>${r.from===null?"Not in backlog → suggest rank "+r.to:r.from===r.to?"Stays at rank "+r.to:"Rank "+r.from+" → "+r.to}</span>
             <button class="chip" data-theme="${rt.id}">Theme: ${rt.name}</button>
           </div>
         </div>
         <div class="scorebig"><div class="n">${r.score}</div><div class="l">Priority score</div></div>
       </div>
       <p class="why"><b>Why:</b> ${r.why}</p>
+      <div class="rule"><b>${tr.label}.</b> ${tr.text}</div>
+      <div class="amb"><b>Ambiguity flagged:</b> ${r.ambiguity}</div>
       <div class="label">How Juno scored it</div>
       ${scoreBlock(r)}
       <div class="label">Who raised it</div>
       ${pbar("Reviewers",r.people.rev,REV,"rev",'<span class="trend steady" style="margin-left:4px">target</span>')}
       ${pbar("Applicants",r.people.app,APP,"app")}
       <div class="label">What customers said</div>
-      ${r.evidence.map(e=>`<div class="evidence ${e.t?"target":""}">“${e.q}”<small>${e.who}${e.t?" · target persona":""} · ${e.mtg}</small></div>`).join("")}
+      ${r.evidence.map(e=>`<div class="evidence ${e.t?"target":""}">“${e.q}”<small>${e.c} · Interview ${e.i} · ${e.who}${e.t?" · target persona":""} · ${e.mtg}</small></div>`).join("")}
       <div class="label">Tradeoff</div>
       <div class="trade">${r.trade}</div>
       <div class="actions">
@@ -395,14 +492,16 @@ function renderList(){
 function buildAfter(){
   let list=base.map(t=>({...t, cur:base.indexOf(t)+1}));
   const active=id=>state[id].s!=="rejected";
-  if(active(1)){
-    const i=list.findIndex(t=>t.id==="RS-172"); const [x]=list.splice(i,1);
-    x.rec=1; list.splice(recs[0].to-1,0,x);
-  }
-  if(active(3)){
-    list.splice(recs[2].to-1,0,{id:"NEW", t:"Applicant status tracking", cur:null, rec:3});
-  }
-  const k=list.find(t=>t.id==="RS-205"); if(k&&active(2)) k.rec=2;
+  recs.filter(r=>r.action==="up"&&active(r.id)).forEach(r=>{
+    const i=list.findIndex(t=>t.id===r.ticket); const [x]=list.splice(i,1);
+    x.rec=r.id; list.splice(r.to-1,0,x);
+  });
+  recs.filter(r=>r.action==="keep"&&active(r.id)).forEach(r=>{
+    const k=list.find(t=>t.id===r.ticket); if(k) k.rec=r.id;
+  });
+  recs.filter(r=>r.action==="new"&&active(r.id)).sort((a,b)=>a.to-b.to).forEach(r=>{
+    list.splice(r.to-1,0,{id:"NEW", t:r.newTitle, cur:null, rec:r.id});
+  });
   return list;
 }
 
@@ -414,12 +513,13 @@ function renderBacklog(){
     if(t.cur===null) d='<span class="d new">New</span>';
     else if(t.cur>rank) d=`<span class="d up">▲${t.cur-rank}</span>`;
     else if(t.cur<rank) d=`<span class="d down">▼${rank-t.cur}</span>`;
-    const st=t.rec?state[t.rec].s:null;
-    const cls=t.rec&&t.rec!==2?(st==="accepted"?"acc":"pend"):(t.rec===2&&st==="accepted"?"acc":t.rec===2?"pend":"");
+    const cls=t.rec?(state[t.rec].s==="accepted"?"acc":"pend"):"";
     return `<div class="row ${cls}" ${t.rec?`data-rec="${t.rec}"`:""}><span class="r">${rank}</span><span class="id">${t.id==="NEW"?"New":t.id}</span><span class="ti">${t.t}</span>${d}</div>`;
   }).join("");
   document.querySelectorAll("#after [data-rec]").forEach(row=>row.onclick=()=>{
-    themeSel=null; filter="all"; renderAll();
+    themeSel=null; filter="all";
+    document.querySelectorAll("#filters button").forEach(x=>x.classList.toggle("on",x.dataset.f==="all"));
+    renderAll();
     const c=$("rec-"+row.dataset.rec); if(c){c.scrollIntoView({behavior:"smooth",block:"center"});c.classList.add("flash");setTimeout(()=>c.classList.remove("flash"),1200)}
   });
 }
@@ -446,6 +546,15 @@ $("filters").onclick=e=>{
   renderList();
 };
 
+$("extra").onclick=()=>{ $("extramsg").textContent="Sample only. In the real version, Juno would run again on new feedback only."; };
+
+$("copyjson").onclick=()=>{
+  const txt=JSON.stringify(insightRows(),null,2);
+  const done=ok=>{$("copymsg").textContent=ok?"Copied.":"Couldn't copy. Select the table instead."};
+  if(navigator.clipboard&&navigator.clipboard.writeText) navigator.clipboard.writeText(txt).then(()=>done(true),()=>done(false));
+  else done(false);
+};
+
 ["q1","q2"].forEach(id=>{
   const box=$(id), inp=box.querySelector("input");
   inp.addEventListener("keydown",e=>{
@@ -455,6 +564,7 @@ $("filters").onclick=e=>{
   });
 });
 
+renderDb();
 renderAll();
 </script>
 </body>
