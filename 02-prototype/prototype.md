@@ -12,11 +12,16 @@ _____
 
 ## What it demonstrates
 
-The weekly review flow: Juno hands the product manager a short list of backlog recommendations, each defended with customer evidence, and the PM accepts or rejects each one. It tests whether a PM can quickly judge a recommendation when it shows what customers said (with persona and meeting), the ticket and priority change, a confidence level and the tradeoff.
+How customer feedback becomes backlog priorities, in three visible steps. Juno groups what customers said into themes, matches each theme to a ticket and scores it, and shows the backlog ranking before and after. The product manager accepts or rejects each recommendation and watches the ranking update. It tests whether a PM can answer "why is this ranked first?" from the screen alone.
+
+What the screen makes visible:
+- **Feedback to theme to ticket:** A themes row shows trend and who raised each theme (plan reviewers or applicants). Selecting a theme shows the recommendation it led to.
+- **How the priority is built:** Each card breaks the score into mentions, target persona, recency and ticket fit, with the weights shown, plus a separate confidence level and the reason for it.
+- **Backlog before and after:** A live panel shows the ranking now and if the PM follows Juno, with moved tickets marked and rejected suggestions left out.
 
 It also shows the limits from the PRD:
 - **Defends every call:** Each recommendation carries quotes, mention counts and a tradeoff.
-- **Persona tracking:** Quotes from the target persona are marked.
+- **Persona tracking:** Plan reviewers are the target persona. Their quotes are marked, and target persona has its own 25% weight in the score.
 - **Write needs confirmation:** Accepting a recommendation creates a draft Jira change that only goes out after the PM confirms. Nothing is ever sent.
 - **Failure behavior:** Feedback that can't be matched to a ticket is flagged with the reason.
 - **Clarifying questions:** Juno asks about tickets whose customer intent is unclear.
