@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Juno · weekly recommendations (prototype)</title>
+<title>Juno · weekly review (prototype)</title>
 <style>
   :root{
     --bg:#f6f7f9; --card:#fff; --ink:#1c2430; --muted:#5d6877; --line:#e1e5ea;
@@ -12,24 +12,83 @@
   }
   *{box-sizing:border-box}
   body{margin:0;font:15px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--ink);background:var(--bg)}
-  header{background:#fff;border-bottom:1px solid var(--line);padding:16px 28px;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+  header{background:#fff;border-bottom:1px solid var(--line);padding:14px 28px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
   header h1{font-size:18px;margin:0}
   .sub{color:var(--muted);font-size:13px}
-  .tag{display:inline-block;font-size:12px;padding:2px 8px;border-radius:999px;background:var(--accent-bg);color:var(--accent);font-weight:600}
   .proto{margin-left:auto;font-size:12px;background:var(--warn-bg);color:var(--warn);padding:4px 10px;border-radius:6px}
-  .layout{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:24px;max-width:1280px;margin:24px auto;padding:0 24px;align-items:start}
+  .layout{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:28px;max-width:1240px;margin:28px auto;padding:0 24px;align-items:start}
   @media(max-width:960px){.layout{grid-template-columns:1fr}}
   aside{position:sticky;top:16px}
   @media(max-width:960px){aside{position:static}}
 
-  .steps{display:flex;gap:8px;margin-bottom:18px;flex-wrap:wrap}
-  .step{flex:1;min-width:180px;background:#fff;border:1px solid var(--line);border-radius:10px;padding:8px 12px;font-size:13px;color:var(--muted)}
-  .step b{display:block;color:var(--ink);font-size:14px}
-  .step span.n{display:inline-grid;place-items:center;width:20px;height:20px;border-radius:50%;background:var(--ink);color:#fff;font-size:12px;margin-right:6px}
+  /* weekly summary */
+  .summary{margin-bottom:26px}
+  .summary .big{font-size:30px;line-height:1.2;font-weight:650;letter-spacing:-.01em}
+  .summary .mix{font-size:17px;margin-top:4px}
+  .summary .ctx{color:var(--muted);font-size:14px;margin-top:6px;max-width:62ch}
+  .summary .ctx a{color:var(--accent)}
+  .progress{display:flex;align-items:center;gap:10px;margin-top:14px;font-size:13px;color:var(--muted)}
+  .progress .pt{width:220px;height:6px;background:var(--line);border-radius:3px;overflow:hidden}
+  .progress .pt i{display:block;height:100%;background:var(--good);width:0;transition:width .25s}
 
-  h2.sec{font-size:15px;margin:22px 0 4px}
+  h2.sec{font-size:15px;margin:34px 0 4px}
   .secsub{color:var(--muted);font-size:13px;margin:0 0 10px}
 
+  /* recommendation cards */
+  .card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px 20px;margin-bottom:12px;transition:box-shadow .3s}
+  .card.flash{box-shadow:0 0 0 3px var(--accent)}
+  .card.done{padding:12px 20px}
+  .top{display:flex;gap:12px;align-items:flex-start}
+  .rank{width:26px;height:26px;border-radius:50%;background:var(--ink);color:#fff;display:grid;place-items:center;font-weight:700;font-size:13px;flex:none;margin-top:1px}
+  .top h3{font-size:17px;line-height:1.3;margin:0 0 4px}
+  .meta{display:flex;gap:8px;flex-wrap:wrap;align-items:center;font-size:13px;color:var(--muted)}
+  .pill{padding:2px 8px;border-radius:999px;font-weight:600;font-size:12px}
+  .pill.up{background:var(--good-bg);color:var(--good)}
+  .pill.keep{background:#eceff3;color:var(--muted)}
+  .pill.new{background:var(--accent-bg);color:var(--accent)}
+  .gap{color:var(--bad);font-weight:600}
+  .why{margin:12px 0 0 38px;font-size:15.5px}
+  .ev{margin:6px 0 0 38px;font-size:13.5px;color:var(--muted)}
+  .q{color:var(--warn);font-weight:600}
+  .actions{display:flex;gap:8px;margin:14px 0 0 38px;flex-wrap:wrap;align-items:center}
+  button.btn{border:1px solid var(--line);background:#fff;border-radius:8px;padding:7px 14px;cursor:pointer;font:inherit;font-size:14px}
+  button.btn:hover{border-color:var(--ink)}
+  button.good{background:var(--good);border-color:var(--good);color:#fff}
+  button.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+  button.link{border:0;background:transparent;color:var(--accent);cursor:pointer;font:inherit;font-size:14px;padding:7px 6px;margin-left:auto}
+  .done .row1{display:flex;gap:12px;align-items:center}
+  .done .t{flex:1;min-width:0;font-weight:600}
+  .done .st{font-size:13px;font-weight:600}
+  .done .st.a{color:var(--good)} .done .st.r{color:var(--muted)}
+  .done.rej .t{color:var(--muted);font-weight:500}
+
+  /* details */
+  .detail{margin:16px 0 0 38px;border-top:1px solid var(--line);padding-top:4px}
+  .label{font-size:12px;color:var(--muted);font-weight:600;margin:14px 0 4px}
+  .amb{background:var(--warn-bg);border-radius:8px;padding:8px 12px;font-size:14px}
+  .plain{font-size:14px}
+  .score{background:var(--bg);border-radius:10px;padding:10px 12px}
+  .score .formula{font-size:12px;color:var(--muted);margin-bottom:6px}
+  .frow{display:grid;grid-template-columns:120px 40px 1fr 30px;gap:8px;align-items:center;font-size:13px;margin:5px 0}
+  .frow .w{font-size:11px;color:var(--muted);background:#fff;border:1px solid var(--line);border-radius:999px;text-align:center}
+  .frow .track{height:8px;background:var(--line);border-radius:4px;overflow:hidden}
+  .frow .track i{display:block;height:100%;background:var(--accent)}
+  .fnote{grid-column:2 / 5;font-size:12px;color:var(--muted);margin-top:-2px}
+  .confline{font-size:13px;margin-top:8px}
+  .evidence{border-left:3px solid var(--line);padding:2px 0 2px 12px;margin:6px 0;font-size:14px}
+  .evidence.target{border-left-color:var(--accent)}
+  .evidence small{display:block;color:var(--muted);font-size:12px}
+  .chip{border:1px solid var(--line);background:#fff;border-radius:999px;padding:1px 8px;font:inherit;font-size:12px;color:var(--accent);cursor:pointer}
+  .ask{margin-top:12px;display:flex;gap:8px}
+  .ask input{flex:1;border:1px solid var(--line);border-radius:8px;padding:7px 10px;font:inherit}
+  .reply{margin-top:8px;background:var(--accent-bg);border-radius:8px;padding:8px 12px;font-size:14px}
+  .confirm{margin:10px 0 2px 38px;background:var(--good-bg);border:1px solid #b7e0cf;border-radius:8px;padding:10px 14px;font-size:14px}
+  .confirm pre{margin:8px 0;background:#fff;border:1px solid var(--line);border-radius:6px;padding:8px 10px;font:12.5px/1.5 ui-monospace,Consolas,monospace;white-space:pre-wrap}
+  .themefilter{background:var(--accent-bg);color:var(--accent);border-radius:8px;padding:6px 10px;font-size:13px;margin-bottom:10px;display:flex;gap:8px;align-items:center}
+  .themefilter button{border:0;background:transparent;color:var(--accent);cursor:pointer;font:inherit;text-decoration:underline}
+  .empty{padding:24px;text-align:center;color:var(--muted)}
+
+  /* themes */
   .themes{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px}
   .theme{background:#fff;border:1px solid var(--line);border-radius:10px;padding:10px 12px;cursor:pointer;text-align:left;font:inherit;color:inherit}
   .theme:hover{border-color:var(--ink)}
@@ -52,7 +111,6 @@
   .pbar .num{width:28px;text-align:right;flex:none}
   .links{font-size:12px;color:var(--muted);margin-top:6px}
   .links b{color:var(--ink)}
-
   details.db{background:#fff;border:1px solid var(--line);border-radius:10px;padding:8px 12px;margin-top:12px}
   details.db summary{cursor:pointer;font-size:14px;font-weight:600}
   details.db .tw{overflow-x:auto;margin-top:8px}
@@ -61,61 +119,7 @@
   details.db th{color:var(--muted);font-weight:600}
   details.db .cp{margin-top:8px;display:flex;gap:8px;align-items:center}
 
-  .toolbar{display:flex;gap:8px;margin:16px 0 12px;flex-wrap:wrap;align-items:center}
-  .toolbar button{border:1px solid var(--line);background:#fff;border-radius:999px;padding:6px 14px;cursor:pointer;font:inherit;font-size:13px}
-  .toolbar button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
-  .count{margin-left:auto;color:var(--muted);font-size:13px}
-  .themefilter{background:var(--accent-bg);color:var(--accent);border-radius:8px;padding:6px 10px;font-size:13px;margin-bottom:10px;display:flex;gap:8px;align-items:center}
-  .themefilter button{border:0;background:transparent;color:var(--accent);cursor:pointer;font:inherit;text-decoration:underline}
-
-  .card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px 20px;margin-bottom:16px;transition:box-shadow .3s}
-  .card.accepted{border-color:var(--good);box-shadow:0 0 0 1px var(--good) inset}
-  .card.rejected{opacity:.65}
-  .card.flash{box-shadow:0 0 0 3px var(--accent)}
-  .top{display:flex;gap:12px;align-items:flex-start}
-  .rank{width:28px;height:28px;border-radius:50%;background:var(--ink);color:#fff;display:grid;place-items:center;font-weight:700;font-size:13px;flex:none}
-  .top h3{font-size:16px;margin:0 0 4px}
-  .meta{display:flex;gap:8px;flex-wrap:wrap;align-items:center;font-size:12px;color:var(--muted)}
-  .pill{padding:2px 8px;border-radius:999px;font-weight:600;font-size:12px}
-  .pill.up{background:var(--good-bg);color:var(--good)}
-  .pill.keep{background:var(--accent-bg);color:var(--accent)}
-  .pill.new{background:var(--warn-bg);color:var(--warn)}
-  .pill.gap{background:var(--bad-bg);color:var(--bad)}
-  .chip{border:1px solid var(--line);background:#fff;border-radius:999px;padding:1px 8px;font:inherit;font-size:12px;color:var(--accent);cursor:pointer}
-  .scorebig{margin-left:auto;text-align:right;flex:none}
-  .scorebig .n{font-size:26px;font-weight:700;line-height:1}
-  .scorebig .l{font-size:12px;color:var(--muted)}
-  .why{margin:12px 0 4px}
-  .label{font-size:12px;color:var(--muted);font-weight:600;margin:14px 0 4px}
-  .amb{background:var(--warn-bg);border-radius:8px;padding:8px 12px;font-size:13px;margin-top:8px}
-  .rule{background:var(--accent-bg);border-radius:8px;padding:8px 12px;font-size:13px;margin-top:8px}
-
-  .score{background:var(--bg);border-radius:10px;padding:10px 12px}
-  .score .formula{font-size:12px;color:var(--muted);margin-bottom:6px}
-  .frow{display:grid;grid-template-columns:130px 40px 1fr 30px;gap:8px;align-items:center;font-size:13px;margin:5px 0}
-  .frow .w{font-size:11px;color:var(--muted);background:#fff;border:1px solid var(--line);border-radius:999px;text-align:center}
-  .frow .track{height:8px;background:var(--line);border-radius:4px;overflow:hidden}
-  .frow .track i{display:block;height:100%;background:var(--accent)}
-  .fnote{grid-column:2 / 5;font-size:12px;color:var(--muted);margin-top:-2px}
-  .confline{font-size:13px;margin-top:8px}
-  .confline .c{font-weight:700}
-
-  .evidence{border-left:3px solid var(--line);padding:2px 0 2px 12px;margin:6px 0;font-size:14px}
-  .evidence.target{border-left-color:var(--accent)}
-  .evidence small{display:block;color:var(--muted);font-size:12px}
-  .trade{background:var(--bg);border-radius:8px;padding:8px 12px;font-size:14px}
-  .actions{display:flex;gap:8px;margin-top:14px;flex-wrap:wrap;align-items:center}
-  button.btn{border:1px solid var(--line);background:#fff;border-radius:8px;padding:7px 14px;cursor:pointer;font:inherit;font-size:14px}
-  button.btn:hover{border-color:var(--ink)}
-  button.primary{background:var(--accent);border-color:var(--accent);color:#fff}
-  button.good{background:var(--good);border-color:var(--good);color:#fff}
-  .status{font-size:13px;color:var(--muted)}
-  .confirm{margin-top:12px;background:var(--good-bg);border:1px solid #b7e0cf;border-radius:8px;padding:12px 14px;font-size:14px}
-  .confirm pre{margin:8px 0;background:#fff;border:1px solid var(--line);border-radius:6px;padding:8px 10px;font:12.5px/1.5 ui-monospace,Consolas,monospace;white-space:pre-wrap}
-  .ask{margin-top:10px;display:flex;gap:8px}
-  .ask input{flex:1;border:1px solid var(--line);border-radius:8px;padding:7px 10px;font:inherit}
-  .reply{margin-top:8px;background:var(--accent-bg);border-radius:8px;padding:8px 12px;font-size:14px}
-
+  /* panels */
   .panel{background:#fff;border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin-bottom:16px}
   .panel h3{font-size:14px;margin:0 0 4px}
   .panel ul{margin:0;padding-left:18px;font-size:14px}
@@ -128,12 +132,12 @@
   .t.confirm{background:var(--warn-bg);color:var(--warn)}
   .t.blocked{background:var(--bad-bg);color:var(--bad)}
   .flag{background:var(--warn-bg);border-radius:8px;padding:8px 10px;font-size:13px;margin-bottom:8px}
-  .q{font-size:13px;margin-bottom:10px}
-  .q input{width:100%;margin-top:4px;border:1px solid var(--line);border-radius:6px;padding:6px 8px;font:inherit;font-size:13px}
-  .done{color:var(--good);font-size:13px;margin-top:4px}
+  .qq{font-size:13px;margin-bottom:10px}
+  .qq input{width:100%;margin-top:4px;border:1px solid var(--line);border-radius:6px;padding:6px 8px;font:inherit;font-size:13px}
+  .done-msg{color:var(--good);font-size:13px;margin-top:4px}
   .muted{color:var(--muted);font-size:13px}
-  .empty{padding:30px;text-align:center;color:var(--muted)}
 
+  /* backlog */
   .bl{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
   .bl>div{min-width:0}
   .bl h5{margin:0 0 6px;font-size:12px;color:var(--muted)}
@@ -151,23 +155,25 @@
 <body>
 <header>
   <h1>Juno</h1>
-  <span class="tag">Weekly run · week of Dec 1</span>
-  <span class="sub">Added 3 new interviews to 14 earlier ones (17 total: 9 with plan reviewers, 8 with applicants) and compared only the new feedback with the existing synthesis. 58 open product tickets read.</span>
-  <button class="btn" id="extra">Ask for an extra pass</button>
-  <span class="sub" id="extramsg"></span>
+  <span class="sub">Weekly review · week of Dec 1</span>
   <span class="proto">Prototype · sample data only</span>
 </header>
 
 <div class="layout">
   <main>
-    <div class="steps">
-      <div class="step"><b><span class="n">1</span>What customers said</b>Feedback is grouped into themes</div>
-      <div class="step"><b><span class="n">2</span>What Juno recommends</b>Each theme is matched to a ticket and scored</div>
-      <div class="step"><b><span class="n">3</span>What changes in the backlog</b>See the ranking before and after</div>
-    </div>
+    <section class="summary">
+      <div class="big" id="sumBig"></div>
+      <div class="mix" id="sumMix"></div>
+      <p class="ctx">From 3 new interviews, added to 14 earlier ones. Juno also has <a href="#open">2 questions and 2 flagged items</a> for you.</p>
+      <div class="progress"><div class="pt"><i id="pfill"></i></div><span id="ptext"></span></div>
+    </section>
 
-    <h2 class="sec">1 · What customers are saying</h2>
-    <p class="secsub">Themes from all 17 interviews. Our target persona is plan reviewers. Counts use different clients, not repeat mentions. Select a theme to see the recommendation it led to.</p>
+    <div id="recs"></div>
+    <div id="themefilter"></div>
+    <div id="list"></div>
+
+    <h2 class="sec" id="said">What customers said</h2>
+    <p class="secsub">Themes from all 17 interviews. Our target persona is plan reviewers. Select a theme to see the recommendation it led to.</p>
     <div class="themes" id="themes"></div>
     <details class="db">
       <summary>Insights database (same fields every week, ready for Confluence and Jira)</summary>
@@ -175,73 +181,60 @@
       <div class="cp"><button class="btn" id="copyjson">Copy as JSON</button><span class="sub" id="copymsg"></span></div>
     </details>
 
-    <h2 class="sec">2 · Juno's recommendations</h2>
-    <p class="secsub">Each one shows the evidence, how the priority score was built, what is unclear, and the tradeoff.</p>
-    <div class="toolbar" id="filters">
-      <button class="on" data-f="all">All</button>
-      <button data-f="pending">Needs review</button>
-      <button data-f="accepted">Accepted</button>
-      <button data-f="rejected">Rejected</button>
-      <span class="count" id="count"></span>
-    </div>
-    <div id="themefilter"></div>
-    <div id="list"></div>
-
-    <h2 class="sec">Open items</h2>
-    <div class="two">
-      <div class="panel">
-        <h3>Couldn't connect to the backlog</h3>
-        <div class="flag"><b>Code edition lookup.</b> 3 different clients asked for it and no ticket covers it. I turned it into recommendation 4 so it doesn't get lost.</div>
-        <div class="muted">Ignored on purpose: 17 backend and system maintenance tickets.</div>
-      </div>
-      <div class="panel">
-        <h3>Not tied to a customer need</h3>
-        <div class="flag"><b>RS-150 Dark mode for viewer.</b> No client mentioned it in 17 interviews. I haven't changed it. Worth a look at sprint planning.</div>
-        <div class="muted">Also set aside: fee estimate requests (1 client, no conflict with current work).</div>
-      </div>
-    </div>
+    <h2 class="sec" id="open">Open items</h2>
     <div class="two">
       <div class="panel">
         <h3>Questions for you</h3>
-        <div class="q" id="q1">RS-198 "Improve review workflow." Is this about speeding up the reviewer's own pass, or about the handoff back to the applicant?
+        <div class="qq" id="q1">RS-198 "Improve review workflow." Is this about speeding up the reviewer's own pass, or about the handoff back to the applicant?
           <div class="muted">I've asked twice already, so I've paused on this ticket until you answer.</div>
           <input placeholder="Type an answer and press Enter">
         </div>
-        <div class="q" id="q2">RS-244 has no description. Is it meant to solve the "where is my submittal" complaint from applicants?
+        <div class="qq" id="q2">RS-244 has no description. Is it meant to solve the "where is my submittal" complaint from applicants?
           <input placeholder="Type an answer and press Enter">
         </div>
+      </div>
+      <div class="panel">
+        <h3>Flagged</h3>
+        <div class="flag"><b>RS-150 Dark mode for viewer.</b> No client mentioned it in 17 interviews. I haven't changed it. Worth a look at sprint planning.</div>
+        <div class="flag"><b>Code edition lookup.</b> 3 different clients asked for it and no ticket covers it. It's recommendation 4.</div>
+        <div class="muted">Ignored on purpose: 17 backend and system maintenance tickets. Set aside: fee estimate requests (1 client).</div>
+      </div>
+    </div>
+
+    <h2 class="sec">About Juno</h2>
+    <div class="two">
+      <div class="panel">
+        <h3>What Juno can do on its own</h3>
+        <div class="perm">
+          <b>Read</b><span class="t auto">auto</span>
+          <b>Draft</b><span class="t auto">auto</span>
+          <b>Write</b><span class="t confirm">confirm</span>
+          <b>Send</b><span class="t blocked">blocked</span>
+        </div>
+        <div class="muted" style="margin-top:8px">Juno drafts changes and waits for your OK. Nothing is created or edited in Jira without it. It runs one pass a week.</div>
+        <div style="margin-top:10px"><button class="btn" id="extra">Ask for an extra pass</button> <span class="sub" id="extramsg"></span></div>
       </div>
       <div class="panel">
         <h3>What Juno remembers</h3>
         <ul>
-          <li>Who said what: 9 plan reviewer and 8 applicant interviews, so I can keep weighting the target persona.</li>
-          <li>How your team manages the backlog (sprint planning every two weeks).</li>
-          <li>How the focus of customer feedback is shifting week to week.</li>
+          <li>Who said what, so it can keep weighting the target persona</li>
+          <li>How your team manages the backlog</li>
+          <li>How the focus of customer feedback shifts week to week</li>
         </ul>
         <div class="muted" style="margin-top:6px">You decide when anything expires. In two months I'll ask whether to keep it.</div>
       </div>
-    </div>
-    <div class="panel">
-      <h3>What Juno can do on its own</h3>
-      <div class="perm">
-        <b>Read</b><span class="t auto">auto</span>
-        <b>Draft</b><span class="t auto">auto</span>
-        <b>Write</b><span class="t confirm">confirm</span>
-        <b>Send</b><span class="t blocked">blocked</span>
-      </div>
-      <div class="muted" style="margin-top:8px">Even when 10 or more clients raise something and a ticket clearly matches, Juno drafts the change and waits for your OK. Nothing is created or edited without it.</div>
     </div>
   </main>
 
   <aside>
     <div class="panel">
-      <h3>3 · Backlog ranking</h3>
+      <h3>Backlog ranking</h3>
       <p class="secsub" style="margin-bottom:8px">Updates as you accept or reject.</p>
       <div class="bl">
         <div><h5>Now</h5><div id="before"></div></div>
         <div><h5>If you follow Juno</h5><div id="after"></div></div>
       </div>
-      <div class="bnote">Dashed = suggested. Green = accepted. Rejected suggestions are left out. Select a highlighted row to jump to its recommendation.</div>
+      <div class="bnote">Dashed = suggested. Green = accepted. Select a highlighted row to jump to its recommendation.</div>
     </div>
   </aside>
 </div>
@@ -249,7 +242,6 @@
 <script>
 const REV=9, APP=8;
 
-/* Rule tiers from the agent control panel: 10+ clients, fewer than 5, one client. 5 to 9 has no written rule yet. */
 function tier(clients){
   if(clients>=10) return {label:"10 or more clients", text:"Eligible for a priority change. Juno still waits for your OK."};
   if(clients>=5)  return {label:"5 to 9 clients", text:"Surfaced for your review. There's no written rule for this range yet."};
@@ -271,8 +263,8 @@ const FL={mentions:"Mentions", persona:"Target persona", recency:"Recency", fit:
 const recs=[
   {
     id:1, theme:"t1", title:"Move bulk comment export up for the next sprint", action:"up", ticket:"RS-172", from:9, to:2, clients:5,
+    short:"Reviewers keep re-typing correction comments into their own systems, and this ticket removes that step.",
     conf:86, confNote:"Several clients described the same pain, and RS-172 clearly matches it.",
-    why:"Reviewers keep re-typing correction comments into their own systems. This ticket removes that step, and it's the most repeated pain point in the last three weeks.",
     ambiguity:"RS-172 doesn't say whether export is per plan set or per project. Reviewers described it per plan set.",
     factors:{
       mentions:{v:85, note:"6 mentions from 5 different clients, up from 2 last month"},
@@ -290,9 +282,9 @@ const recs=[
     draft:"Update RS-172\nPriority: rank 9 → 2\nComment: Evidence summary and links to 5 client interviews"
   },
   {
-    id:2, theme:"t2", title:"Keep the resubmittal comparison view as a top priority", action:"keep", ticket:"RS-205", from:1, to:1, clients:6,
+    id:2, theme:"t2", title:"Keep the resubmittal comparison view at the top", action:"keep", ticket:"RS-205", from:1, to:1, clients:6,
+    short:"Reviewers and applicants both say they can't tell what changed between versions, and this ticket already covers it.",
     conf:78, confNote:"Both sides raise it, but the ticket may not cover the applicant's side.",
-    why:"Applicants and reviewers both say they can't tell what changed between versions. The ticket already covers the core need, so no change is needed.",
     ambiguity:"RS-205 may not cover the applicant's side: seeing that a fix was noticed. I can't tell from the ticket.",
     factors:{
       mentions:{v:70, note:"7 mentions from 6 different clients, steady over time"},
@@ -309,10 +301,10 @@ const recs=[
     draft:"Comment on RS-205\nNo priority change\nComment: Evidence summary and links to 6 client interviews"
   },
   {
-    id:3, theme:"t3", title:"Create a new ticket for applicant-facing status tracking", action:"new", ticket:"New (draft)", from:null, to:5, clients:4,
+    id:3, theme:"t3", title:"Create a ticket for applicant status tracking", action:"new", ticket:"New (draft)", from:null, to:5, clients:4,
     newTitle:"Applicant status tracking",
+    short:"Applicants keep asking where their submittal is, and nothing in the backlog clearly covers it.",
     conf:61, confNote:"RS-244 may already cover this, but it has no description, so I can't confirm.",
-    why:"Applicants ask \"where is my submittal\" across 4 different clients, and nothing in the backlog clearly covers it. The only related ticket, RS-244, has no description.",
     ambiguity:"RS-244 has no description, so I can't tell whether it overlaps. A new ticket might duplicate it.",
     factors:{
       mentions:{v:55, note:"4 mentions from 4 different clients, all applicants"},
@@ -325,14 +317,14 @@ const recs=[
       {q:"I call the office twice a week just to find out if anyone has opened it.", who:"Architect (applicant)", c:"Client C-02", i:"#11", mtg:"Nov 18", t:false},
       {q:"My client keeps asking me for a status and I have nothing to tell them.", who:"Project manager (applicant)", c:"Client C-12", i:"#18", mtg:"Dec 2", t:false}
     ],
-    trade:"Applicants are not the main target persona right now, so I kept this lower. Confidence is lower because RS-244 may already cover it.",
+    trade:"Applicants are not the main target persona right now, so I kept this lower.",
     draft:"Create ticket: Applicant-facing submittal status tracking\nPriority: suggest 5\nLinks: 4 client interviews"
   },
   {
-    id:4, theme:"t4", title:"Add a ticket for code edition lookup", action:"new", ticket:"New (draft)", from:null, to:8, clients:3,
+    id:4, theme:"t4", title:"Create a ticket for code edition lookup", action:"new", ticket:"New (draft)", from:null, to:8, clients:3,
     newTitle:"Code edition lookup",
+    short:"Applicants want to know which code edition applies to a site, and no ticket covers it.",
     conf:55, confNote:"Three clients asked, but I'm unsure what form they want.",
-    why:"3 different clients asked for it, and nothing in the backlog or roadmap covers it. With fewer than 5 clients I always bring it to you, and I'm calling it out because it's missing from the plan.",
     ambiguity:"I can't tell whether applicants want this inside the viewer (like RS-231) or as a separate lookup by jurisdiction. Worth asking them.",
     factors:{
       mentions:{v:45, note:"3 mentions from 3 different clients, all applicants"},
@@ -349,9 +341,7 @@ const recs=[
     draft:"Create ticket: Code edition lookup by jurisdiction\nPriority: suggest 8\nLinks: 3 client interviews"
   }
 ];
-recs.forEach(r=>{
-  r.score=Math.round(Object.keys(W).reduce((s,k)=>s+W[k]*r.factors[k].v,0));
-});
+recs.forEach(r=>{ r.score=Math.round(Object.keys(W).reduce((s,k)=>s+W[k]*r.factors[k].v,0)); });
 
 const base=[
   {id:"RS-205", t:"Resubmittal comparison view"},
@@ -365,49 +355,38 @@ const base=[
   {id:"RS-172", t:"Bulk comment export"}
 ];
 
-const state={}; recs.forEach(r=>state[r.id]={s:"pending"});
-let filter="all", themeSel=null;
+const state={}; recs.forEach(r=>state[r.id]={s:"pending",open:false});
+let themeSel=null;
 
 const $=id=>document.getElementById(id);
-const pillClass=a=>a==="up"?"up":a==="keep"?"keep":"new";
 const pillText=a=>a==="up"?"Move up":a==="keep"?"Keep":"New ticket";
+const plural=(n,one,many)=>n+" "+(n===1?one:many);
+
+/* The score in words: who asked, and how well a ticket matches. */
+function evline(r){
+  const p=r.people.rev===0?"applicants only, not our target persona"
+        :r.people.rev>=2*r.people.app?"mostly plan reviewers, our target persona"
+        :"plan reviewers and applicants";
+  const f=r.factors.fit.v, fit=f>=80?"clear ticket match":f>=40?"partial ticket match":"no matching ticket";
+  return `${r.clients} different clients · ${p} · ${fit}`;
+}
+function where(r){
+  if(r.action==="new") return `<span class="gap">Not in the backlog or roadmap</span><span>· suggested rank ${r.to}</span>`;
+  if(r.action==="keep") return `<span>${r.ticket} · stays at rank ${r.to}</span>`;
+  return `<span>${r.ticket} · rank ${r.from} → ${r.to}</span>`;
+}
 
 function pbar(label, n, total, cls, extra){
   return `<div class="pbar"><span class="lab">${label}</span><span class="track"><i class="${cls}" style="width:${total?Math.round(n/total*100):0}%"></i></span><span class="num">${n}/${total}</span>${extra||""}</div>`;
 }
 
-function renderThemes(){
-  $("themes").innerHTML=themes.map(t=>`
-    <button class="theme ${themeSel===t.id?"sel":""}" data-t="${t.id}">
-      <h4>${t.name}</h4>
-      <span class="trend ${t.trend}">${t.trendText}</span>
-      ${t.newThis?`<span class="trend fresh">+${t.newThis} from this week's interviews</span>`:""}
-      <div class="cl"><b>${t.clients} ${t.clients===1?"client":"different clients"}</b> · ${t.mentions} ${t.mentions===1?"mention":"mentions"}</div>
-      ${pbar("Reviewers",t.rev,REV,"rev")}
-      ${pbar("Applicants",t.app,APP,"app")}
-      <div class="links">${t.recs.length?`<b>→ Recommendation ${t.recs.join(", ")}</b> · `:""}${t.note}</div>
-      <div class="links"><b>${tier(t.clients).label}.</b> ${tier(t.clients).text}</div>
-    </button>`).join("");
-  document.querySelectorAll(".theme").forEach(b=>b.onclick=()=>{
-    themeSel=themeSel===b.dataset.t?null:b.dataset.t; renderAll();
-  });
-}
-
-function insightRows(){
-  return themes.map(t=>{
-    const r=t.recs.length?recs.find(x=>x.id===t.recs[0]):null;
-    return {
-      insight_id:t.ins, theme:t.name, mentions:t.mentions, clients:t.clients,
-      reviewer_interviews:t.rev+"/"+REV, applicant_interviews:t.app+"/"+APP,
-      trend:t.trend, linked_ticket:t.ticket, rule:tier(t.clients).label,
-      ambiguity:r?r.ambiguity:"None flagged", confidence:r?r.conf/100:null
-    };
-  });
-}
-function renderDb(){
-  const rows=insightRows(), cols=Object.keys(rows[0]);
-  $("dbtable").innerHTML="<tr>"+cols.map(c=>`<th>${c}</th>`).join("")+"</tr>"+
-    rows.map(r=>"<tr>"+cols.map(c=>`<td>${r[c]===null?"":r[c]}</td>`).join("")+"</tr>").join("");
+function renderSummary(){
+  const n=recs.length, c=a=>recs.filter(r=>r.action===a).length;
+  $("sumBig").textContent=plural(n,"recommendation","recommendations")+" this week";
+  $("sumMix").textContent=[c("up")&&c("up")+" move up", c("keep")&&c("keep")+" keep", c("new")&&plural(c("new"),"new ticket","new tickets")].filter(Boolean).join(" · ");
+  const done=Object.values(state).filter(x=>x.s!=="pending").length;
+  $("pfill").style.width=(done/n*100)+"%";
+  $("ptext").textContent=done===n?"All reviewed":`${done} of ${n} reviewed`;
 }
 
 function scoreBlock(r){
@@ -416,14 +395,35 @@ function scoreBlock(r){
       <span class="track"><i style="width:${r.factors[k].v}%"></i></span><b>${r.factors[k].v}</b>
       <div class="fnote">${r.factors[k].note}</div></div>`).join("");
   return `<div class="score">
-    <div class="formula">Priority score = 40% mentions + 25% target persona + 15% recency + 20% ticket fit. Each part is scored 0 to 100. Mentions count different clients more than repeats.</div>
+    <div class="formula">Priority score ${r.score} = 40% mentions + 25% target persona + 15% recency + 20% ticket fit. Each part is scored 0 to 100.</div>
     ${rows}
-    <div class="confline"><span class="c">Confidence ${r.conf}%</span> · how sure Juno is that the evidence and ticket really match. ${r.confNote}</div>
+    <div class="confline"><b>Confidence ${r.conf}%</b> · how sure Juno is that the evidence and ticket match. ${r.confNote}</div>
+  </div>`;
+}
+
+function detail(r,st){
+  const rt=themes.find(t=>t.id===r.theme), tr=tier(r.clients);
+  return `<div class="detail">
+    <div class="label">Open question</div>
+    <div class="amb">${r.ambiguity}</div>
+    <div class="label">What customers said</div>
+    ${r.evidence.map(e=>`<div class="evidence ${e.t?"target":""}">“${e.q}”<small>${e.c} · Interview ${e.i} · ${e.who}${e.t?" · target persona":""} · ${e.mtg}</small></div>`).join("")}
+    <div class="label">Who raised it</div>
+    ${pbar("Reviewers",r.people.rev,REV,"rev")}
+    ${pbar("Applicants",r.people.app,APP,"app")}
+    <div class="label">Tradeoff</div>
+    <div class="plain">${r.trade}</div>
+    <div class="label">How Juno scored it</div>
+    ${scoreBlock(r)}
+    <div class="label">Rule that applies</div>
+    <div class="plain"><b>${tr.label}.</b> ${tr.text} <button class="chip" data-theme="${rt.id}">Theme: ${rt.name}</button></div>
+    <div class="ask"><input placeholder="Ask Juno a follow-up question"><button class="btn primary" data-a="send">Ask</button></div>
+    ${st.reply?`<div class="reply"><b>Juno:</b> ${st.reply}</div>`:""}
   </div>`;
 }
 
 function confirmBox(r,st){
-  if(st.decided) return `<div class="confirm">${st.written?"Written to Jira after your confirmation. Juno didn't send anything to anyone.":"Not written. The draft stays here for you."}</div>`;
+  if(st.decided) return `<div class="confirm">${st.written?"Written to Jira after your confirmation. Nothing was sent to anyone.":"Not written. The draft stays here for you."}</div>`;
   return `<div class="confirm"><b>Draft ready.</b> Writing to Jira needs your OK.
     <pre>${r.draft}</pre>
     <button class="btn good" data-w="yes">Confirm write</button> <button class="btn" data-w="no">Not now</button></div>`;
@@ -434,59 +434,75 @@ function renderList(){
   const th=themes.find(t=>t.id===themeSel);
   $("themefilter").innerHTML=th?`<div class="themefilter">Showing the recommendation for theme: <b>${th.name}</b> <button id="clr">Show all</button></div>`:"";
   if(th) $("clr").onclick=()=>{themeSel=null;renderAll()};
-  const vals=Object.values(state);
-  $("count").textContent=vals.filter(x=>x.s==="accepted").length+" accepted · "+vals.filter(x=>x.s==="rejected").length+" rejected · "+vals.filter(x=>x.s==="pending").length+" to review";
-  const shown=recs.filter(r=>(filter==="all"||state[r.id].s===filter)&&(!th||th.recs.includes(r.id)));
-  if(!shown.length){list.innerHTML='<div class="empty">'+(th&&!th.recs.length?"This theme has no recommendation. "+th.note+".":"Nothing here.")+'</div>';return}
+  const shown=recs.filter(r=>!th||th.recs.includes(r.id));
+  if(!shown.length){list.innerHTML='<div class="empty">This theme has no recommendation. '+th.note+'.</div>';return}
   shown.forEach(r=>{
-    const st=state[r.id], rt=themes.find(t=>t.id===r.theme), tr=tier(r.clients);
+    const st=state[r.id];
     const el=document.createElement("div");
     el.id="rec-"+r.id;
-    el.className="card "+(st.s==="accepted"?"accepted":st.s==="rejected"?"rejected":"");
-    el.innerHTML=`
-      <div class="top">
-        <div class="rank">${r.id}</div>
-        <div style="flex:1;min-width:0">
-          <h3>${r.title}</h3>
-          <div class="meta">
-            <span class="pill ${pillClass(r.action)}">${pillText(r.action)}</span>
-            ${r.action==="new"?'<span class="pill gap">Missing from backlog and roadmap</span>':""}
-            <span>${r.ticket}</span><span>·</span>
-            <span>${r.from===null?"Not in backlog → suggest rank "+r.to:r.from===r.to?"Stays at rank "+r.to:"Rank "+r.from+" → "+r.to}</span>
-            <button class="chip" data-theme="${rt.id}">Theme: ${rt.name}</button>
+    if(st.s!=="pending"){
+      el.className="card done "+(st.s==="rejected"?"rej":"");
+      el.innerHTML=`<div class="row1"><div class="rank">${r.id}</div><div class="t">${r.title}</div>
+        <span class="st ${st.s==="accepted"?"a":"r"}">${st.s==="accepted"?"Accepted":"Rejected"}</span>
+        <button class="btn" data-a="undo">Undo</button></div>
+        ${st.s==="accepted"?confirmBox(r,st):""}`;
+    }else{
+      el.className="card";
+      el.innerHTML=`
+        <div class="top">
+          <div class="rank">${r.id}</div>
+          <div style="flex:1;min-width:0">
+            <h3>${r.title}</h3>
+            <div class="meta"><span class="pill ${r.action}">${pillText(r.action)}</span>${where(r)}</div>
           </div>
         </div>
-        <div class="scorebig"><div class="n">${r.score}</div><div class="l">Priority score</div></div>
-      </div>
-      <p class="why"><b>Why:</b> ${r.why}</p>
-      <div class="rule"><b>${tr.label}.</b> ${tr.text}</div>
-      <div class="amb"><b>Ambiguity flagged:</b> ${r.ambiguity}</div>
-      <div class="label">How Juno scored it</div>
-      ${scoreBlock(r)}
-      <div class="label">Who raised it</div>
-      ${pbar("Reviewers",r.people.rev,REV,"rev",'<span class="trend steady" style="margin-left:4px">target</span>')}
-      ${pbar("Applicants",r.people.app,APP,"app")}
-      <div class="label">What customers said</div>
-      ${r.evidence.map(e=>`<div class="evidence ${e.t?"target":""}">“${e.q}”<small>${e.c} · Interview ${e.i} · ${e.who}${e.t?" · target persona":""} · ${e.mtg}</small></div>`).join("")}
-      <div class="label">Tradeoff</div>
-      <div class="trade">${r.trade}</div>
-      <div class="actions">
-        ${st.s==="pending"?`
+        <p class="why">${r.short}</p>
+        <p class="ev">${evline(r)} · <span class="q">1 open question</span></p>
+        <div class="actions">
           <button class="btn good" data-a="accept">Accept</button>
           <button class="btn" data-a="reject">Reject</button>
-          <button class="btn" data-a="ask">Ask Juno why</button>`
-        :`<span class="status">${st.s==="accepted"?"You accepted this.":"You rejected this."}</span>
-          <button class="btn" data-a="undo">Undo</button>`}
-      </div>
-      ${st.ask?`<div class="ask"><input placeholder="Ask a follow-up question"><button class="btn primary" data-a="send">Ask</button></div>`:""}
-      ${st.reply?`<div class="reply"><b>Juno:</b> ${st.reply}</div>`:""}
-      ${st.s==="accepted"?confirmBox(r,st):""}
-    `;
+          <button class="link" data-a="toggle" aria-expanded="${st.open}">${st.open?"Hide details":"Show evidence and details"}</button>
+        </div>
+        ${st.open?detail(r,st):""}`;
+    }
     el.querySelectorAll("[data-a]").forEach(b=>b.onclick=()=>act(r,b.dataset.a,el));
     el.querySelectorAll(".confirm [data-w]").forEach(b=>b.onclick=()=>{st.written=b.dataset.w==="yes";st.decided=true;renderAll()});
-    el.querySelector("[data-theme]").onclick=()=>{themeSel=r.theme;renderAll();window.scrollTo({top:0,behavior:"smooth"})};
+    const tc=el.querySelector("[data-theme]");
+    if(tc) tc.onclick=()=>{themeSel=r.theme;renderAll();$("said").scrollIntoView({behavior:"smooth"})};
     list.appendChild(el);
   });
+}
+
+function renderThemes(){
+  $("themes").innerHTML=themes.map(t=>`
+    <button class="theme ${themeSel===t.id?"sel":""}" data-t="${t.id}">
+      <h4>${t.name}</h4>
+      <span class="trend ${t.trend}">${t.trendText}</span>
+      ${t.newThis?`<span class="trend fresh">+${t.newThis} this week</span>`:""}
+      <div class="cl"><b>${plural(t.clients,"client","different clients")}</b> · ${plural(t.mentions,"mention","mentions")}</div>
+      ${pbar("Reviewers",t.rev,REV,"rev")}
+      ${pbar("Applicants",t.app,APP,"app")}
+      <div class="links">${t.recs.length?`<b>→ Recommendation ${t.recs.join(", ")}</b> · `:""}${t.note}</div>
+    </button>`).join("");
+  document.querySelectorAll(".theme").forEach(b=>b.onclick=()=>{
+    themeSel=themeSel===b.dataset.t?null:b.dataset.t; renderAll();
+    if(themeSel) $("recs").scrollIntoView({behavior:"smooth"});
+  });
+}
+
+function insightRows(){
+  return themes.map(t=>{
+    const r=t.recs.length?recs.find(x=>x.id===t.recs[0]):null;
+    return {insight_id:t.ins, theme:t.name, mentions:t.mentions, clients:t.clients,
+      reviewer_interviews:t.rev+"/"+REV, applicant_interviews:t.app+"/"+APP,
+      trend:t.trend, linked_ticket:t.ticket, rule:tier(t.clients).label,
+      ambiguity:r?r.ambiguity:"None flagged", confidence:r?r.conf/100:null};
+  });
+}
+function renderDb(){
+  const rows=insightRows(), cols=Object.keys(rows[0]);
+  $("dbtable").innerHTML="<tr>"+cols.map(c=>`<th>${c}</th>`).join("")+"</tr>"+
+    rows.map(r=>"<tr>"+cols.map(c=>`<td>${r[c]===null?"":r[c]}</td>`).join("")+"</tr>").join("");
 }
 
 function buildAfter(){
@@ -507,8 +523,7 @@ function buildAfter(){
 
 function renderBacklog(){
   $("before").innerHTML=base.map((t,i)=>`<div class="row"><span class="r">${i+1}</span><span class="id">${t.id}</span><span class="ti">${t.t}</span></div>`).join("");
-  const after=buildAfter();
-  $("after").innerHTML=after.map((t,i)=>{
+  $("after").innerHTML=buildAfter().map((t,i)=>{
     const rank=i+1; let d="";
     if(t.cur===null) d='<span class="d new">New</span>';
     else if(t.cur>rank) d=`<span class="d up">▲${t.cur-rank}</span>`;
@@ -517,19 +532,17 @@ function renderBacklog(){
     return `<div class="row ${cls}" ${t.rec?`data-rec="${t.rec}"`:""}><span class="r">${rank}</span><span class="id">${t.id==="NEW"?"New":t.id}</span><span class="ti">${t.t}</span>${d}</div>`;
   }).join("");
   document.querySelectorAll("#after [data-rec]").forEach(row=>row.onclick=()=>{
-    themeSel=null; filter="all";
-    document.querySelectorAll("#filters button").forEach(x=>x.classList.toggle("on",x.dataset.f==="all"));
-    renderAll();
+    themeSel=null; renderAll();
     const c=$("rec-"+row.dataset.rec); if(c){c.scrollIntoView({behavior:"smooth",block:"center"});c.classList.add("flash");setTimeout(()=>c.classList.remove("flash"),1200)}
   });
 }
 
 function act(r,a,el){
   const st=state[r.id];
-  if(a==="accept"){st.s="accepted"}
-  if(a==="reject"){st.s="rejected"}
+  if(a==="accept"){st.s="accepted";st.open=false}
+  if(a==="reject"){st.s="rejected";st.open=false}
   if(a==="undo"){st.s="pending";st.decided=false;st.written=false}
-  if(a==="ask"){st.ask=true}
+  if(a==="toggle"){st.open=!st.open}
   if(a==="send"){
     const v=el.querySelector(".ask input").value.trim(); if(!v)return;
     st.reply="Sample reply. In the real version, I'd answer from the transcripts and tickets and cite them. Your question was: “"+v+"”";
@@ -537,30 +550,19 @@ function act(r,a,el){
   renderAll();
 }
 
-function renderAll(){renderThemes();renderList();renderBacklog()}
-
-$("filters").onclick=e=>{
-  const b=e.target.closest("button[data-f]"); if(!b)return;
-  filter=b.dataset.f;
-  document.querySelectorAll("#filters button").forEach(x=>x.classList.toggle("on",x===b));
-  renderList();
-};
+function renderAll(){renderSummary();renderList();renderThemes();renderBacklog()}
 
 $("extra").onclick=()=>{ $("extramsg").textContent="Sample only. In the real version, Juno would run again on new feedback only."; };
-
 $("copyjson").onclick=()=>{
   const txt=JSON.stringify(insightRows(),null,2);
   const done=ok=>{$("copymsg").textContent=ok?"Copied.":"Couldn't copy. Select the table instead."};
   if(navigator.clipboard&&navigator.clipboard.writeText) navigator.clipboard.writeText(txt).then(()=>done(true),()=>done(false));
   else done(false);
 };
-
 ["q1","q2"].forEach(id=>{
-  const box=$(id), inp=box.querySelector("input");
+  const inp=$(id).querySelector("input");
   inp.addEventListener("keydown",e=>{
-    if(e.key==="Enter"&&inp.value.trim()){
-      inp.outerHTML='<div class="done">Thanks. I\'ll use that in the next run.</div>';
-    }
+    if(e.key==="Enter"&&inp.value.trim()) inp.outerHTML='<div class="done-msg">Thanks. I\'ll use that in the next run.</div>';
   });
 });
 
