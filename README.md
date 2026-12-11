@@ -1,8 +1,8 @@
 # Juno PM
 
-> _(one-line pitch: what Juno does, for whom, in one sentence)_
+> Juno is an AI assistant for product managers that turns customer interview feedback into cited, weekly backlog recommendations, so the team works on what matters most to users.
 
-_Your name · cohort · date_
+_Janina Sanchez · Cohort of November 14–December 5, 2026 · December 2026_
 
 This repo is my final project for the **AI Product Management Certification**. Each module's artifact lives in its own folder.
 

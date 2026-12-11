@@ -52,7 +52,24 @@
   .status i{width:10px;height:10px;background:var(--acc);margin-top:8px;flex:none}
   svg text{font-family:var(--mono);font-size:12px;letter-spacing:.08em;fill:var(--ink)}
 
-  /* 02 gap */
+  /* 02 summary */
+  .sum{margin-top:30px;border-bottom:1px solid var(--ink)}
+  .sum .row{display:grid;grid-template-columns:96px 210px 1fr;gap:26px;align-items:center;border-top:1px solid var(--ink);padding:18px 0;min-height:144px}
+  .sum .mk{width:52px;height:52px;border:1px solid var(--ink);border-radius:50%;display:grid;place-items:center;font:500 15px var(--mono)}
+  .sum p{font:300 31px/1.25 var(--sans);letter-spacing:-.005em;max-width:1010px}
+
+  /* labelled lists and table sub-labels */
+  ul.kv li{display:grid;grid-template-columns:118px 1fr;gap:14px;align-items:baseline}
+  ul.kv li span{font:500 12px/1.4 var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--mute)}
+  td.k small{display:block;font:500 11px/1.4 var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--mute);margin-top:5px}
+  table.roomy td{padding-top:22px;padding-bottom:22px;font-size:20px}
+  table.roomy td.k{font-size:24px}
+  table.roomy td.role{font-size:12px}
+  td.role{font:500 12px/1.9 var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--mute);white-space:nowrap;padding-right:0;width:150px}
+  tr.goalrow td.role,tr.goalrow td.k{color:var(--acc)}
+  .lvl p b{font-weight:500;display:block;margin-bottom:3px}
+
+  /* 03 gap */
   .three{display:grid;grid-template-columns:repeat(3,1fr);gap:44px}
   .three .c{border-top:1px solid var(--ink);padding-top:16px}
   .three .n{font:300 44px/1 var(--sans)}
@@ -60,7 +77,7 @@
   .three p{font-size:19px;color:var(--mute)}
 
   /* 03 plan */
-  .plan{display:grid;grid-template-columns:repeat(5,1fr);border:3px solid var(--ink);height:226px;margin-top:38px}
+  .plan{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1.35fr) minmax(0,1fr) minmax(0,1fr);border:3px solid var(--ink);height:226px;margin-top:38px}
   .room{position:relative;padding:20px 84px 0 22px;border-right:3px solid var(--ink)}
   .room:last-child{border-right:0;padding-right:22px}
   .room .m{font-size:12px}
@@ -69,7 +86,7 @@
   .room:not(:last-child)::after{content:"";position:absolute;right:-6px;top:calc(50% - 32px);width:9px;height:64px;background:var(--paper)}
   .room:not(:last-child)::before{content:"";position:absolute;right:0;top:calc(50% - 32px);width:64px;height:64px;border:1px solid var(--ink);border-right:0;border-radius:0 0 0 64px}
   .room.gate::before{border-color:var(--acc);border-width:2px}
-  .dims{display:grid;grid-template-columns:repeat(5,1fr);margin-top:26px}
+  .dims{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1.35fr) minmax(0,1fr) minmax(0,1fr);margin-top:26px}
   .dim{position:relative;border-top:1px solid var(--ink);margin:0 10px;padding-top:12px;text-align:center;font:500 13px/1.4 var(--mono);letter-spacing:.1em;text-transform:uppercase}
   .dim::before,.dim::after{content:"";position:absolute;top:-1px;width:18px;height:1px;background:var(--ink);transform:rotate(-45deg)}
   .dim::before{left:-9px}.dim::after{right:-9px}
@@ -198,29 +215,43 @@
 </section>
 
 <!-- 02 -->
-<section class="sheet" data-t="The gap" data-s="The case">
+<section class="sheet" data-t="The short version" data-s="Overview">
   <div class="body">
-    <div class="tag"><i></i>The gap</div>
-    <h2>We don't yet know how much of our work traces back to what users asked for.</h2>
+    <div class="tag"><i></i>Overview</div>
+    <h2>The argument in four lines.</h2>
+    <div class="sum">
+      <div class="row"><div class="mk">01</div><div class="m">The problem</div><p>Today we can't show that our sprint work traces back to what users asked for.</p></div>
+      <div class="row"><div class="mk">02</div><div class="m">The proposal</div><p>Juno reads the interviews each week and recommends priority changes, with the evidence attached. The PM decides.</p></div>
+      <div class="row"><div class="mk">03</div><div class="m">The test</div><p>Three checks, all from what users do: we built what they asked for, they use it, and their work gets easier.</p></div>
+      <div class="row"><div class="mk">04</div><div class="m">The decision</div><p>Two reviews, with the rules for keep, fix or stop agreed before the first run.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- 03 -->
+<section class="sheet" data-t="The problem" data-s="Part 1 · The case">
+  <div class="body">
+    <div class="tag"><i></i>The problem</div>
+    <h2>Today we can't show that our work traces back to what users asked for.</h2>
     <div class="grow"></div>
     <div class="three">
       <div class="c"><div class="n">1</div><h3>Interviews are read by hand</h3><p>Before each sprint planning, someone rereads the notes, groups what came up, and checks it against the backlog.</p></div>
       <div class="c"><div class="n">2</div><h3>The link gets lost</h3><p>Once a ticket is in the backlog, the clients and quotes behind it are rarely attached to it.</p></div>
       <div class="c"><div class="n">3</div><h3>We don't check afterward</h3><p>When a feature ships, we don't routinely look at whether the clients who asked for it use it.</p></div>
     </div>
-    <p class="note" style="margin-top:30px">This describes our process as we understand it today. The baseline on sheet 07 puts numbers on it.</p>
+    <p class="note" style="margin-top:30px">This describes our process as we understand it today. The baseline on sheet 08 puts numbers on it.</p>
   </div>
 </section>
 
-<!-- 03 -->
-<section class="sheet" data-t="How Juno works" data-s="The case">
+<!-- 04 -->
+<section class="sheet" data-t="How Juno works" data-s="Part 1 · The case">
   <div class="body">
     <div class="tag"><i></i>The proposal</div>
     <h2>Juno does the groundwork each week. The PM makes the call.</h2>
     <div class="plan">
       <div class="room"><div class="m">A</div><h3>Interviews</h3><p>Anonymized transcripts. New feedback only.</p></div>
       <div class="room"><div class="m">B</div><h3>Themes</h3><p>What came up, and how many different clients raised it.</p></div>
-      <div class="room gate"><div class="m">C</div><h3>Proposals</h3><p>A priority change, with quotes, score and open questions.</p></div>
+      <div class="room gate"><div class="m">C</div><h3>Recommendations</h3><p>A priority change, with quotes, a score and an open question.</p></div>
       <div class="room"><div class="m">D</div><h3>PM review</h3><p>Accept or reject each one, once a week.</p></div>
       <div class="room"><div class="m">E</div><h3>Sprint</h3><p>Accepted changes go into Jira and planning.</p></div>
     </div>
@@ -230,75 +261,78 @@
       <div class="dim" style="grid-column:5">Team builds<span>Sending is blocked for Juno.</span></div>
     </div>
     <div class="grow"></div>
-    <p class="note">The prototype tested one assumption: a PM can judge a proposal quickly when the evidence, the ticket and the tradeoff sit on one card. It ran on invented data. See it at janisancar.github.io/junoassociatepm/02-prototype/juno-prototype.html</p>
+    <p class="note">The prototype shows step D: one row per recommendation, with the quotes, the score and the tradeoff one click away. It runs on invented data. See it at janisancar.github.io/junoassociatepm/02-prototype/juno-prototype.html</p>
   </div>
 </section>
 
-<!-- 04 -->
-<section class="sheet dark" data-t="The goal" data-s="Step 1 · Name the goal">
+<!-- 05 -->
+<section class="sheet dark" data-t="The goal" data-s="Part 2 · What counts as proof">
   <div class="body">
     <div class="tag"><i></i>Step 1 · Name the goal</div>
     <p class="goal">The team works on the things that matter most to users, and we can confirm it from <em>what users do</em>.</p>
     <div class="grow"></div>
     <div class="two">
-      <div class="c"><div class="m">What this rules in</div><p>Evidence from behavior: what goes into a sprint, what the clients who asked for a feature do once it ships, and whether their workflow improves.</p></div>
-      <div class="c"><div class="m">What this rules out</div><p>Surveys as proof. And time saved as the goal: it's a check that Juno isn't adding work, not the reason to keep it.</p></div>
+      <div class="c"><div class="m">What counts as proof</div><p>Behavior: what goes into a sprint, what the clients who asked for a feature do once it ships, and whether their work gets easier.</p></div>
+      <div class="c"><div class="m">What doesn't</div><p>Surveys. And time saved: it tells us Juno isn't adding work, but it isn't the reason to keep it.</p></div>
     </div>
   </div>
 </section>
 
-<!-- 05 -->
-<section class="sheet" data-t="Say and do" data-s="Standard of proof">
+<!-- 06 -->
+<section class="sheet" data-t="Three checks" data-s="Part 2 · What counts as proof">
   <div class="body">
-    <div class="tag"><i></i>Standard of proof</div>
-    <h2>Interviews tell Juno what to look for. Behavior tells us whether it was right.</h2>
+    <div class="tag"><i></i>How we'll know · read from the ground up</div>
+    <h2>Interviews tell Juno what to look for. Three checks on behavior tell us whether it was right.</h2>
     <div class="sec">
-      <div class="lvl"><div class="mk">03</div><h3>Improved<small>Workflow outcomes</small></h3><p>For themes we shipped, the related workflow gets better in the product, for example fewer review rounds per submittal.</p><div class="src">Product data<br>Checked at review 2</div></div>
-      <div class="lvl"><div class="mk">02</div><h3>Used<small>Hit rate</small></h3><p>Share of shipped features that the clients who asked for them use within 30 days.</p><div class="src">Product usage by client<br>Checked at review 2</div></div>
-      <div class="lvl"><div class="mk">01</div><h3>Built<small>Sprint alignment</small></h3><p>Share of sprint work backed by 3 or more different clients.</p><div class="src">Jira and interview notes<br>Checked at review 1</div></div>
+      <div class="lvl"><div class="mk">03</div><h3>Improved<small>Workflow measure</small></h3><p><b>Does their work get easier?</b>For what we shipped, the related workflow improves, for example fewer review rounds per submittal.</p><div class="src">Product data<br>Checked at review 2</div></div>
+      <div class="lvl"><div class="mk">02</div><h3>Used<small>Hit rate</small></h3><p><b>Do the clients who asked use it?</b>Share of shipped features that the clients who asked for them use within 30 days.</p><div class="src">Product usage by client<br>Checked at review 2</div></div>
+      <div class="lvl"><div class="mk">01</div><h3>Built<small>Sprint alignment</small></h3><p><b>Did we work on what users asked for?</b>Share of sprint work backed by 3 or more different clients.</p><div class="src">Jira and interview notes<br>Checked at review 1</div></div>
       <div class="ground"><span>Above this line: what users do</span><span>Below: what users say</span></div>
       <div class="lvl below hatch"><div class="mk">00</div><h3 style="background:var(--paper);padding:4px 8px;justify-self:start">Said<small>Input only</small></h3><p style="background:var(--paper);padding:4px 8px">Discovery interviews. Juno reads them, but we don't use more stated opinion to judge it.</p><div class="src" style="background:var(--paper);padding:4px 8px;justify-self:start">Interview transcripts</div></div>
     </div>
   </div>
 </section>
 
-<!-- 06 -->
-<section class="sheet" data-t="Four measures" data-s="Measures">
+<!-- 07 -->
+<section class="sheet" data-t="Four lenses" data-s="Part 2 · What counts as proof">
   <div class="body">
     <div class="tag"><i></i>What we'll measure</div>
-    <h2>The four measures we already use, adapted for an AI feature.</h2>
-    <div class="four">
-      <div class="c"><div class="m">01</div><h3>Adoption</h3><p>Usage alone can hide heavy rewriting, so we look at how much of the output people keep.</p><div class="m">For Juno</div><ul class="l"><li>Proposals the PM accepts without rewriting</li><li>Accepted proposals that reach a sprint</li></ul></div>
-      <div class="c"><div class="m">02</div><h3>Quality</h3><p>Output can get worse after a model update, even when we release nothing. The human evaluation runs on a schedule.</p><div class="m">For Juno</div><ul class="l"><li>Human eval pass rate, from the rubric</li><li>Re-run every fourth weekly run, and after any model, prompt or data change</li></ul></div>
-      <div class="c"><div class="m">03</div><h3>Cost</h3><p>Each run has a token cost, and checking the output takes someone's time. Both count.</p><div class="m">For Juno</div><ul class="l"><li>Model cost per weekly run</li><li>PM minutes spent checking it</li></ul></div>
-      <div class="c"><div class="m">04</div><h3>Impact</h3><p>The comparison is how the work was done before the AI, so we record a baseline first. We use behavior, not surveys.</p><div class="m">For Juno</div><ul class="l"><li>Sprint alignment</li><li>Hit rate</li><li>Workflow outcomes</li></ul></div>
-    </div>
+    <h2>Impact is the goal. Adoption, quality and cost are the guardrails.</h2>
+    <table class="roomy">
+      <tr><th>Lens</th><th>What AI changes</th><th>What we measure for Juno</th><th>Role</th></tr>
+      <tr><td class="k">Adoption</td><td class="mute">Usage can hide heavy rewriting, so we count what people keep.</td><td>Recommendations the PM accepts without rewriting</td><td class="role">Guardrail</td></tr>
+      <tr><td class="k">Quality</td><td class="mute">Output can change after a model update, even when we release nothing.</td><td>Runs that pass the human rubric, re-scored every fourth run and after any change. No Jira write without confirmation.</td><td class="role">Guardrail</td></tr>
+      <tr><td class="k">Cost</td><td class="mute">Each run costs tokens, and checking it costs someone's time.</td><td>PM hours per sprint, and model cost per run</td><td class="role">Guardrail</td></tr>
+      <tr class="goalrow"><td class="k">Impact</td><td class="mute">The comparison is the work before the AI, so we record a baseline first.</td><td>The three checks: sprint alignment, hit rate and the workflow measure</td><td class="role">The goal</td></tr>
+    </table>
+    <div class="grow"></div>
+    <p class="note">A guardrail can stop the trial. Only impact can justify keeping Juno.</p>
   </div>
 </section>
 
-<!-- 07 -->
-<section class="sheet" data-t="Baseline" data-s="Step 2 · Record a baseline">
+<!-- 08 -->
+<section class="sheet" data-t="Baseline" data-s="Part 3 · The plan">
   <div class="body">
     <div class="tag"><i></i>Step 2 · Record a baseline</div>
     <h2>Before the trial, we measure how we work today.</h2>
-    <table>
+    <table class="roomy">
       <tr><th>Measure</th><th>What "before" means</th><th>Where it comes from</th><th>Value</th></tr>
-      <tr><td class="k">Sprint alignment</td><td>Share of work in the last six months backed by 3 or more different clients</td><td class="mute">Closed sprint items matched to interview notes</td><td class="v"><div class="blank hatch"><span>To be measured</span></div></td></tr>
-      <tr><td class="k">Hit rate</td><td>Share of features shipped in the last six months that the clients who asked used within 30 days</td><td class="mute">Jira ship dates and product usage by client</td><td class="v"><div class="blank hatch"><span>To be measured</span></div></td></tr>
-      <tr><td class="k">Days to ticket</td><td>For themes raised by 5 or more clients, days until a ticket entered a sprint</td><td class="mute">Jira and interview notes</td><td class="v"><div class="blank hatch"><span>To be measured</span></div></td></tr>
-      <tr><td class="k">Quality today</td><td>How the PM's past priority write-ups score on the same rubric</td><td class="mute">Five past write-ups, scored by two people</td><td class="v"><div class="blank hatch"><span>To be measured</span></div></td></tr>
-      <tr><td class="k">PM hours per sprint</td><td>Time spent building the priority case today. A guardrail, not the goal.</td><td class="mute">A simple time log for two sprints</td><td class="v"><div class="blank hatch"><span>To be measured</span></div></td></tr>
+      <tr><td class="k">Sprint alignment<small>Impact · built</small></td><td>Share of sprint work in the last six months backed by 3 or more different clients</td><td class="mute">Closed sprint items matched to interview notes</td><td class="v"><div class="blank hatch"><span>To be measured</span></div></td></tr>
+      <tr><td class="k">Hit rate<small>Impact · used</small></td><td>Share of features shipped in the last six months that the clients who asked for them used within 30 days</td><td class="mute">Jira ship dates and product usage by client</td><td class="v"><div class="blank hatch"><span>To be measured</span></div></td></tr>
+      <tr><td class="k">Workflow measure<small>Impact · improved</small></td><td>Where the related workflow stands now, for example review rounds per submittal</td><td class="mute">Product data</td><td class="v"><div class="blank hatch"><span>To be measured</span></div></td></tr>
+      <tr><td class="k">Rubric score<small>Quality</small></td><td>How the PM's past priority write-ups score on the same rubric</td><td class="mute">Five past write-ups, scored by two people</td><td class="v"><div class="blank hatch"><span>To be measured</span></div></td></tr>
+      <tr><td class="k">PM hours per sprint<small>Cost</small></td><td>Time spent building the priority case today</td><td class="mute">A time log for two sprints</td><td class="v"><div class="blank hatch"><span>To be measured</span></div></td></tr>
     </table>
     <div class="grow"></div>
     <p class="note"><b style="font-weight:500;color:var(--ink)">Proposed window:</b> the last six months for past work, plus two sprints of today's process, Dec 14 to Jan 8. That stretch includes the holidays, so we'll note it when we read the numbers.</p>
   </div>
 </section>
 
-<!-- 08 -->
-<section class="sheet" data-t="Schedule and targets" data-s="Step 3 · Target and review date">
+<!-- 09 -->
+<section class="sheet" data-t="Schedule and targets" data-s="Part 3 · The plan">
   <div class="body">
     <div class="tag"><i></i>Step 3 · Set a target and a review date</div>
-    <h2>Two reviews: one for the process, one for the outcome.</h2>
+    <h2>Two reviews: first the process, then the outcome.</h2>
     <div class="tl">
       <div class="base"></div>
       <div class="bar hatch" style="left:0;width:15.2%"></div>
@@ -315,59 +349,59 @@
     <div class="grow"></div>
     <div class="rev">
       <div><div class="m">Review 1</div><h3>Does Juno work as a process?</h3>
-        <ul class="l"><li>80% or more of scored runs pass the rubric, with no permission violations</li><li>60% or more of proposals accepted without rewriting, and 70% or more of those reach a sprint</li><li>Sprint alignment up 15 points or more, and days to ticket down 25% or more</li><li>PM hours no higher than baseline</li></ul></div>
+        <ul class="l kv"><li><span>Quality</span>80% or more of scored runs pass the rubric</li><li><span>Safety</span>No Jira write without confirmation, and nothing sent</li><li><span>Adoption</span>60% or more of recommendations accepted without rewriting</li><li><span>Built</span>Sprint alignment up 15 points or more over baseline</li><li><span>Cost</span>PM hours no higher than baseline</li></ul></div>
       <div><div class="m">Review 2</div><h3>Did it point us at things users use?</h3>
-        <ul class="l"><li>Hit rate up 10 points or more over baseline</li><li>The related workflow measure moves the right way</li></ul>
+        <ul class="l kv"><li><span>Used</span>Hit rate up 10 points or more over baseline</li><li><span>Improved</span>The workflow measure moves the right way</li></ul>
         <p class="note" style="margin-top:14px">All targets are proposals. We confirm them when the baseline is in, then hold them fixed.</p></div>
     </div>
   </div>
 </section>
 
-<!-- 09 -->
-<section class="sheet" data-t="Decision rules" data-s="Step 4 · What each result means">
+<!-- 10 -->
+<section class="sheet" data-t="Decision rules" data-s="Part 3 · The plan">
   <div class="body">
     <div class="tag"><i></i>Step 4 · Decide what each result means</div>
-    <h2>We agree now what we'll do with each result.</h2>
+    <h2>We agree now what each result will mean.</h2>
     <div class="grow"></div>
     <div class="rules">
       <div class="keep"><div class="bar"></div><h3>Keep and expand</h3>
-        <ul class="l"><li>Review 1: the rubric and safety targets are met, and sprint alignment is up</li><li>Review 2: hit rate is above baseline</li></ul>
+        <ul class="l"><li>Review 1 meets its targets</li><li>Review 2 shows hit rate above baseline</li></ul>
         <p class="then"><b>Then:</b> extend Juno to more PMs and transcripts. Jira writes still need confirmation.</p></div>
       <div class="fix"><div class="bar hatch"></div><h3>Fix and retry</h3>
-        <ul class="l"><li>Pass rate between 60% and 79%</li><li>Proposals are accepted but sprint alignment stays flat</li><li>Alignment is up but hit rate is not</li></ul>
+        <ul class="l"><li>Rubric pass rate is between 60% and 79%</li><li>Recommendations are accepted but sprint alignment stays flat</li><li>Sprint alignment is up but hit rate is not</li></ul>
         <p class="then"><b>Then:</b> find the weakest part, fix it, and run two more sprints. We do this once.</p></div>
       <div class="stop"><div class="bar"></div><h3>Stop</h3>
-        <ul class="l"><li>A write without confirmation, or any send, that isn't fixed within one cycle</li><li>Pass rate below 60% after the fix cycle</li><li>No change in alignment or hit rate after the fix cycle</li></ul>
+        <ul class="l"><li>Juno writes or sends without confirmation, and it isn't fixed within one cycle</li><li>Rubric pass rate is below 60% after the retry</li><li>Sprint alignment and hit rate haven't moved after the retry</li></ul>
         <p class="then"><b>Then:</b> turn Juno off, and keep the interview database, the rubric and the baseline.</p></div>
     </div>
   </div>
 </section>
 
-<!-- 10 -->
-<section class="sheet" data-t="Notes" data-s="Risks to the result">
+<!-- 11 -->
+<section class="sheet" data-t="Risks" data-s="Part 4 · Close">
   <div class="body">
-    <div class="tag"><i></i>General notes</div>
-    <h2>What could mislead us.</h2>
+    <div class="tag"><i></i>Risks to the result</div>
+    <h2>What could mislead us, and how we'll check.</h2>
     <div class="grow"></div>
     <div class="notes">
-      <div class="c"><div class="n">01</div><div><h3>A high accept rate</h3><p>It could mean the PM has stopped checking closely. We pair it with rejection reasons, spot checks against the rubric, and whether accepted items change the sprint.</p></div></div>
+      <div class="c"><div class="n">01</div><div><h3>A high accept rate</h3><p>It could mean the PM has stopped checking closely. We spot-check accepted items against the rubric and record why items are rejected.</p></div></div>
       <div class="c"><div class="n">02</div><div><h3>Credit that isn't Juno's</h3><p>Hit rate could rise for other reasons. We compare items Juno backed with items the team chose without it in the same period.</p></div></div>
-      <div class="c"><div class="n">03</div><div><h3>Matching clients to accounts</h3><p>We have product usage by client. Hit rate still depends on matching anonymized interview IDs to accounts, with access limited to the people who need it.</p></div></div>
-      <div class="c"><div class="n">04</div><div><h3>A small sample</h3><p>A few shipped features and a handful of clients means one release can move a number. We report counts next to percentages.</p></div></div>
-      <div class="c"><div class="n">05</div><div><h3>Model changes</h3><p>Output can shift after a provider update. The evaluation re-runs on a schedule, not only when we change something.</p></div></div>
-      <div class="c"><div class="n">06</div><div><h3>Rules still open in the spec</h3><p>Three are unsettled: who changes priorities, what happens at 5 to 9 customers, and weekly versus every two weeks. They need answers before the first run.</p></div></div>
+      <div class="c"><div class="n">03</div><div><h3>Matching clients to accounts</h3><p>Hit rate depends on matching anonymized interview IDs to product accounts. Access to that match stays limited to the people who need it.</p></div></div>
+      <div class="c"><div class="n">04</div><div><h3>A small sample</h3><p>With few shipped features and few clients, one release can move a number. We report counts next to percentages.</p></div></div>
+      <div class="c"><div class="n">05</div><div><h3>Model changes</h3><p>Output can shift after a provider update. The rubric is re-scored on a schedule, not only when we change something.</p></div></div>
+      <div class="c"><div class="n">06</div><div><h3>Rules still open in the spec</h3><p>Three need answers before the first run: who changes priorities, what happens at 5 to 9 customers, and whether Juno runs weekly or every two weeks.</p></div></div>
     </div>
   </div>
 </section>
 
-<!-- 11 -->
-<section class="sheet dark" data-t="Conclusion" data-s="Close">
+<!-- 12 -->
+<section class="sheet dark" data-t="Conclusion" data-s="Part 4 · Close">
   <div class="body">
     <div class="tag"><i></i>Conclusion</div>
     <p class="ask">We don't know yet whether Juno is worth keeping. We know how we'll find out, and when.</p>
     <div class="grow"></div>
     <div class="ask3">
-      <div class="c"><div class="m">Judged on behavior</div><p>What goes into sprints, what the clients who asked for a feature use, and whether their workflow improves. No surveys.</p></div>
+      <div class="c"><div class="m">Judged on behavior</div><p>What goes into sprints, what the clients who asked for a feature use, and whether their work gets easier. No surveys.</p></div>
       <div class="c"><div class="m">Compared with today</div><p>A baseline of the current process, recorded before Juno changes anything.</p></div>
       <div class="c"><div class="m">Decided by rules set in advance</div><p>Keep, fix or stop, with the stop line agreed before the first run.</p></div>
     </div>
