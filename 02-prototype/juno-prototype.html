@@ -7,247 +7,263 @@
 <title>Juno · weekly review (prototype)</title>
 <style>
   :root{
-    --paper:#f2efe8; --ink:#15181b; --mute:#6a6e72; --hair:rgba(21,24,27,.28); --faint:rgba(21,24,27,.09); --acc:#cf3f1d;
+    --paper:#f4f1ea; --surface:#fff; --ink:#15181b; --mute:#6a6e72; --line:#e0dcd2; --soft:#faf8f3; --acc:#cf3f1d;
+    --green-bg:#dcebdc; --green:#1f5133; --blue-bg:#dce6f3; --blue:#24487a; --sand-bg:#f2e6c9; --sand:#6b4d12;
+    --plum-bg:#eae1f2; --plum:#54307a; --gray-bg:#e9e6de; --gray:#55585b; --red-bg:#f6ddd6; --red:#9b2c12;
     --sans:"Helvetica Neue","Segoe UI",Arial,sans-serif;
     --mono:"SF Mono",Consolas,"Liberation Mono",ui-monospace,monospace;
-    --hatch:repeating-linear-gradient(135deg,transparent 0 5px,var(--hair) 5px 6px);
   }
   *{box-sizing:border-box}
-  body{margin:0;font:400 15.5px/1.5 var(--sans);color:var(--ink);background:var(--paper)}
+  body{margin:0;font:400 15px/1.5 var(--sans);color:var(--ink);background:var(--paper)}
+  [hidden]{display:none!important}
 
-  /* title block */
-  header.tb{max-width:1192px;margin:24px auto 0;border:1px solid var(--ink);display:grid;grid-template-columns:1fr 1.3fr 1fr 2.2fr}
-  @media(max-width:1240px){header.tb{margin-left:24px;margin-right:24px}}
-  @media(max-width:700px){header.tb{grid-template-columns:1fr 1fr}}
-  header.tb>div{padding:9px 16px 10px;border-left:1px solid var(--hair);min-width:0}
-  header.tb>div:first-child{border-left:0}
-  header.tb small{display:block;font:500 10px/1.4 var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--mute)}
-  header.tb b{font-weight:500;font-size:15px;display:flex;align-items:center;gap:8px}
-  header.tb b i{width:9px;height:9px;background:var(--acc);flex:none}
+  /* top bar and views */
+  .bar{background:var(--surface);border-bottom:1px solid var(--line)}
+  .bar .in{max-width:1360px;margin:0 auto;padding:12px 24px 0;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+  .bar h1{font:600 17px var(--sans);margin:0;display:flex;align-items:center;gap:10px}
+  .bar h1 i{width:11px;height:11px;background:var(--acc);display:inline-block}
+  .bar .wk{color:var(--mute);font-size:14px}
+  .bar .st{margin-left:auto}
+  .tabs{flex-basis:100%;display:flex;gap:4px;margin-top:8px;overflow-x:auto}
+  .tabs button{border:0;background:none;font:500 14px var(--sans);color:var(--mute);padding:9px 12px 10px;cursor:pointer;border-bottom:2px solid transparent;display:flex;gap:7px;align-items:center;white-space:nowrap}
+  .tabs button:hover{color:var(--ink)}
+  .tabs button.on{color:var(--ink);border-bottom-color:var(--ink)}
+  .tabs .ct{font:500 11px var(--mono);background:var(--gray-bg);color:var(--gray);border-radius:999px;padding:0 7px;line-height:18px}
 
-  .sub{color:var(--mute);font-size:13px}
-  .layout{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:44px;max-width:1240px;margin:40px auto;padding:0 24px;align-items:start}
-  @media(max-width:960px){.layout{grid-template-columns:1fr}}
+  .layout{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:32px;max-width:1360px;margin:30px auto 60px;padding:0 24px;align-items:start}
+  .layout.wide{grid-template-columns:minmax(0,1fr)}
+  @media(max-width:1080px){.layout{grid-template-columns:minmax(0,1fr)}}
   aside{position:sticky;top:16px}
-  @media(max-width:960px){aside{position:static}}
+  @media(max-width:1080px){aside{position:static}}
 
-  /* weekly summary */
-  .summary{margin-bottom:34px}
-  .summary .big{font:300 56px/1.04 var(--sans);letter-spacing:-.025em}
-  .summary .mix{font:500 13px/1.4 var(--mono);letter-spacing:.14em;text-transform:uppercase;margin-top:16px}
-  .summary .ctx{color:var(--mute);font-size:15px;margin:8px 0 0;max-width:62ch}
-  .summary .ctx a{color:var(--ink)}
-  .progress{display:flex;align-items:center;gap:12px;margin-top:18px;font:500 12px var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--mute)}
-  .progress .pt{width:240px;height:9px;border:1px solid var(--ink)}
+  /* shared */
+  .lbl{font:500 11px/1.4 var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--mute)}
+  .pl{display:inline-block;font:500 12px/20px var(--sans);padding:0 8px;border-radius:4px;white-space:nowrap}
+  .pl.up,.pl.clear,.pl.rising,.pl.acc{background:var(--green-bg);color:var(--green)}
+  .pl.new,.pl.newt{background:var(--blue-bg);color:var(--blue)}
+  .pl.keep,.pl.steady,.pl.fading,.pl.app,.pl.rej{background:var(--gray-bg);color:var(--gray)}
+  .pl.rev{background:var(--plum-bg);color:var(--plum)}
+  .pl.mix,.pl.partial,.pl.proto,.pl.needok{background:var(--sand-bg);color:var(--sand)}
+  .pl.none,.pl.blocked{background:var(--red-bg);color:var(--red)}
+  button.btn{border:1px solid var(--line);background:var(--surface);border-radius:6px;padding:6px 12px;cursor:pointer;font:500 13px var(--sans);color:var(--ink)}
+  button.btn:hover{border-color:var(--ink)}
+  button.dark{background:var(--ink);border-color:var(--ink);color:#fff}
+  button.dark:hover{opacity:.86}
+  button.lk{border:0;background:none;color:var(--mute);font:500 13px var(--sans);cursor:pointer;text-decoration:underline;text-underline-offset:3px;padding:6px 2px}
+  .muted{color:var(--mute);font-size:13.5px}
+  .surface{background:var(--surface);border:1px solid var(--line);border-radius:8px}
+
+  /* summary */
+  .summary{margin-bottom:22px}
+  .summary .big{font:300 42px/1.08 var(--sans);letter-spacing:-.02em}
+  .summary .mix{display:flex;gap:6px;flex-wrap:wrap;margin-top:12px}
+  .summary .ctx{color:var(--mute);font-size:14.5px;margin:10px 0 0;max-width:64ch}
+  .summary .ctx button{font-size:14.5px;padding:0;color:var(--ink)}
+  .progress{display:flex;align-items:center;gap:10px;margin-top:14px;font-size:13px;color:var(--mute)}
+  .progress .pt{width:220px;height:6px;background:var(--line);border-radius:3px;overflow:hidden}
   .progress .pt i{display:block;height:100%;background:var(--ink);width:0;transition:width .25s}
 
-  h2.sec{font:500 13px/1 var(--mono);letter-spacing:.16em;text-transform:uppercase;color:var(--mute);margin:52px 0 8px;padding-top:16px;border-top:1px solid var(--ink);display:flex;align-items:center;gap:12px}
-  h2.sec::before{content:"";width:10px;height:10px;background:var(--acc);flex:none}
-  .secsub{color:var(--mute);font-size:14px;margin:0 0 14px}
+  /* grid of recommendations */
+  .grid{overflow:hidden}
+  .ghead,.rrow{display:grid;grid-template-columns:18px 24px minmax(0,1fr) 96px 178px 164px;gap:14px;align-items:start}
+  .ghead{padding:9px 16px;border-bottom:1px solid var(--line);background:var(--soft)}
+  .rec{border-bottom:1px solid var(--line);transition:background .3s}
+  .rec:last-child{border-bottom:0}
+  .rec.flash{background:#fdf3d7}
+  .rrow{padding:14px 16px;cursor:pointer}
+  .rrow:hover{background:var(--soft)}
+  .car{border:0;background:none;padding:0;margin-top:3px;cursor:pointer;color:var(--mute);font-size:11px;line-height:18px;transition:transform .15s}
+  .car[aria-expanded=true]{transform:rotate(90deg)}
+  .num{font:500 12px/22px var(--mono);color:var(--mute)}
+  .ttl{font:500 16px/1.35 var(--sans)}
+  .why{font-size:14.5px;color:#3c4044;margin-top:3px}
+  .wh{font-size:13px;color:var(--mute);margin-top:5px}
+  .wh .gap,.wh .oq{color:var(--acc);font-weight:500}
+  .c-ev{display:flex;flex-wrap:wrap;gap:5px;align-items:center}
+  .c-ev b{flex-basis:100%;font:500 14px var(--sans)}
+  .c-act{display:flex;gap:6px;justify-content:flex-end;flex-wrap:wrap;align-items:center}
+  .rec.dec .why,.rec.dec .wh{display:none}
+  .rec.dec.rj .ttl{color:var(--mute);font-weight:400}
+  @media(max-width:860px){
+    .ghead{display:none}
+    .rrow{grid-template-columns:18px 24px minmax(0,1fr)}
+    .c-type,.c-ev,.c-act{grid-column:3;justify-content:flex-start}
+    .c-ev b{flex-basis:auto;margin-right:4px}
+  }
 
-  /* recommendation cards */
-  .card{border:1px solid var(--ink);background:rgba(255,255,255,.38);padding:20px 22px;margin-bottom:14px;transition:outline-color .3s;outline:3px solid transparent}
-  .card.flash{outline-color:var(--acc)}
-  .card.done{padding:12px 22px;border-left-width:6px}
-  .card.done.rej{border-style:dashed;border-left-width:1px;background:none;color:var(--mute)}
-  .top{display:flex;gap:14px;align-items:flex-start}
-  .rank{width:30px;height:30px;border-radius:50%;border:1px solid var(--ink);display:grid;place-items:center;font:500 13px var(--mono);flex:none;background:var(--paper)}
-  .top h3{font:400 23px/1.25 var(--sans);letter-spacing:-.005em;margin:0 0 6px}
-  .meta{display:flex;gap:8px;flex-wrap:wrap;align-items:center;font:500 11.5px/1.5 var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--mute)}
-  .pill{border:1px solid var(--ink);padding:0 7px;color:var(--ink)}
-  .pill.keep{border-color:var(--hair);color:var(--mute)}
-  .pill.new{background-image:var(--hatch)}
-  .gap{color:var(--acc)}
-  .why{margin:14px 0 0 44px;font-size:16.5px}
-  .ev{margin:6px 0 0 44px;font-size:14px;color:var(--mute)}
-  .q{color:var(--acc);font-weight:500}
-  .actions{display:flex;gap:8px;margin:16px 0 0 44px;flex-wrap:wrap;align-items:center}
-  button.btn{border:1px solid var(--ink);background:transparent;border-radius:0;padding:8px 16px;cursor:pointer;font:500 12px var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--ink)}
-  button.btn:hover{background:var(--ink);color:var(--paper)}
-  button.good,button.primary{background:var(--ink);color:var(--paper)}
-  button.good:hover,button.primary:hover{opacity:.85}
-  button.link{border:0;background:transparent;color:var(--ink);cursor:pointer;font:500 12px var(--mono);letter-spacing:.12em;text-transform:uppercase;text-decoration:underline;text-underline-offset:4px;padding:8px 0;margin-left:auto}
-  .done .row1{display:flex;gap:14px;align-items:center}
-  .done .t{flex:1;min-width:0;font-weight:500}
-  .done .st{font:500 12px var(--mono);letter-spacing:.12em;text-transform:uppercase}
-  .done .st.r{color:var(--mute)}
-
-  /* details */
-  .detail{margin:18px 0 0 44px;border-top:1px solid var(--hair);padding-top:2px}
-  .label{font:500 11.5px/1.4 var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--mute);margin:18px 0 6px}
-  .amb{border-left:3px solid var(--acc);padding:2px 0 2px 12px;font-size:15px}
-  .plain{font-size:15px}
-  .score{border:1px solid var(--hair);padding:12px 14px}
-  .score .formula{font-size:12.5px;color:var(--mute);margin-bottom:8px}
-  .frow{display:grid;grid-template-columns:120px 44px 1fr 30px;gap:8px;align-items:center;font-size:13.5px;margin:6px 0}
-  .frow .w{font:500 11px var(--mono);color:var(--mute);border:1px solid var(--hair);text-align:center}
-  .frow .track{height:7px;background:var(--faint)}
-  .frow .track i{display:block;height:100%;background:var(--ink)}
-  .frow b{font:500 12px var(--mono);text-align:right}
-  .fnote{grid-column:2 / 5;font-size:12.5px;color:var(--mute);margin-top:-2px}
-  .confline{font-size:13.5px;margin-top:10px}
-  .confline b{font-weight:500}
-  .evidence{border-left:1px solid var(--ink);padding:2px 0 2px 14px;margin:8px 0;font-size:15px}
-  .evidence.target{border-left-width:4px;padding-left:11px}
-  .evidence small{display:block;color:var(--mute);font-size:12.5px;margin-top:2px}
-  .chip{border:1px solid var(--hair);background:none;padding:1px 8px;font:500 11px var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--ink);cursor:pointer}
-  .ask{margin-top:16px;display:flex;gap:8px}
-  .ask input{flex:1;border:1px solid var(--ink);background:transparent;border-radius:0;padding:8px 10px;font:inherit}
-  .reply{margin-top:10px;border-left:3px solid var(--ink);padding:4px 0 4px 12px;font-size:15px}
-  .confirm{margin:12px 0 2px 44px;border:1px solid var(--ink);padding:12px 14px;font-size:15px;background:rgba(255,255,255,.5)}
-  .confirm pre{margin:8px 0 10px;background:var(--paper);border:1px solid var(--hair);padding:8px 10px;font:12.5px/1.5 var(--mono);white-space:pre-wrap}
-  .themefilter{border:1px solid var(--ink);padding:8px 12px;font-size:14px;margin-bottom:12px;display:flex;gap:8px;align-items:center}
-  .themefilter button{border:0;background:transparent;color:var(--ink);cursor:pointer;font:inherit;text-decoration:underline}
-  .empty{padding:24px;text-align:center;color:var(--mute)}
-
-  /* themes */
-  .themes{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:14px 30px;align-items:start}
-  .theme{background:none;border:0;border-top:1px solid var(--ink);padding:12px 0 6px;cursor:pointer;text-align:left;font:inherit;color:inherit}
-  .theme:hover{background:var(--faint)}
-  .theme.sel{border-top:4px solid var(--ink);padding-top:9px}
-  .theme h4{margin:0 0 6px;font:500 16px/1.3 var(--sans)}
-  .trend{font:500 10.5px/1.5 var(--mono);letter-spacing:.08em;text-transform:uppercase;padding:0 6px;border:1px solid var(--hair);color:var(--mute);display:inline-block}
-  .trend.rising{border-color:var(--ink);color:var(--ink)}
-  .trend.new{border-color:var(--acc);color:var(--acc)}
-  .cl{font-size:12.5px;color:var(--mute);margin:6px 0 0}
-  .cl b{color:var(--ink);font-weight:500}
-  .pbar{display:flex;align-items:center;gap:6px;font-size:12.5px;color:var(--mute);margin-top:4px}
+  /* expanded record */
+  .detail{padding:4px 16px 18px 72px;background:var(--soft);border-top:1px solid var(--line)}
+  @media(max-width:860px){.detail{padding-left:16px}}
+  .fld{display:grid;grid-template-columns:150px minmax(0,1fr);gap:16px;padding:12px 0;border-bottom:1px solid var(--line)}
+  .fld:last-child{border-bottom:0}
+  @media(max-width:700px){.fld{grid-template-columns:1fr;gap:4px}}
+  .fld .lbl{padding-top:3px}
+  .oqv{border-left:3px solid var(--acc);padding-left:10px}
+  .quote{border-left:2px solid var(--line);padding:1px 0 1px 12px;margin-bottom:8px;font-size:14.5px}
+  .quote.t{border-left-color:var(--plum)}
+  .quote small{display:block;color:var(--mute);font-size:12.5px}
+  .pbar{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--mute);margin:3px 0}
   .pbar .lab{width:78px;flex:none}
-  .pbar .track{flex:1;height:5px;background:var(--faint)}
-  .pbar .track i{display:block;height:100%}
-  .pbar .track i.rev{background:var(--ink)}
-  .pbar .track i.app{background:var(--mute)}
-  .pbar .num{width:28px;text-align:right;flex:none;font:500 11px var(--mono)}
-  .links{font-size:12.5px;color:var(--mute);margin-top:6px}
-  .links b{color:var(--ink);font-weight:500}
-  details.db{border:1px solid var(--ink);padding:10px 14px;margin-top:18px}
-  details.db summary{cursor:pointer;font:500 12px var(--mono);letter-spacing:.12em;text-transform:uppercase}
-  details.db .tw{overflow-x:auto;margin-top:10px}
-  details.db table{border-collapse:collapse;font-size:12.5px;width:100%;min-width:640px}
-  details.db th,details.db td{border-bottom:1px solid var(--hair);padding:5px 6px;text-align:left;vertical-align:top}
-  details.db th{font:500 10.5px var(--mono);letter-spacing:.06em;color:var(--mute)}
-  details.db .cp{margin-top:10px;display:flex;gap:10px;align-items:center}
+  .pbar .track{flex:1;max-width:260px;height:6px;background:var(--line);border-radius:3px;overflow:hidden}
+  .pbar .track i{display:block;height:100%;border-radius:3px}
+  .pbar .track i.rv{background:var(--plum)}
+  .pbar .track i.ap{background:#9a9da1}
+  .pbar .n{font:500 11.5px var(--mono)}
+  .frow{display:grid;grid-template-columns:118px 40px minmax(0,1fr) 28px;gap:8px;align-items:center;font-size:13.5px;margin:4px 0}
+  .frow .w{font:500 11px var(--mono);color:var(--mute);text-align:right}
+  .frow .track{height:6px;background:var(--line);border-radius:3px;overflow:hidden}
+  .frow .track i{display:block;height:100%;background:var(--ink);border-radius:3px}
+  .frow b{font:500 12px var(--mono);text-align:right}
+  .fnote{grid-column:3 / 5;font-size:12.5px;color:var(--mute);margin-top:-3px}
+  .ask{display:flex;gap:8px}
+  .ask input,.qq input{flex:1;border:1px solid var(--line);border-radius:6px;padding:7px 10px;font:inherit;font-size:14px;background:var(--surface)}
+  .reply{margin-top:8px;font-size:14.5px;border-left:3px solid var(--ink);padding-left:10px}
+  .confirm{margin:0;padding:12px 16px 14px 72px;background:#f1f7f1;border-top:1px solid var(--line);font-size:14.5px}
+  @media(max-width:860px){.confirm{padding-left:16px}}
+  .confirm pre{margin:8px 0 10px;background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:8px 10px;font:12.5px/1.5 var(--mono);white-space:pre-wrap}
 
-  /* panels */
-  .panel{border-top:1px solid var(--hair);padding:14px 0 0;margin-bottom:26px}
-  .panel h3{font:500 12px/1.4 var(--mono);letter-spacing:.14em;text-transform:uppercase;margin:0 0 10px}
-  .panel ul{margin:0;padding-left:18px;font-size:15px}
+  /* themes table */
+  .tw{overflow-x:auto}
+  .thead,.trow{display:grid;grid-template-columns:minmax(220px,1.7fr) 190px 70px minmax(120px,1fr) minmax(120px,1fr) 150px;gap:16px;align-items:center;min-width:900px;padding:11px 16px}
+  .thead{background:var(--soft);border-bottom:1px solid var(--line);padding:9px 16px}
+  .trow{border-bottom:1px solid var(--line)}
+  .trow:last-child{border-bottom:0}
+  .trow .nm{font-weight:500}
+  .trow .nt{font-size:13px;color:var(--mute)}
+  .trow .cnt{font:500 14px var(--sans)}
+  .trow .pbar .lab{display:none}
+  .tfoot{display:flex;gap:10px;align-items:center;padding:10px 16px;border-top:1px solid var(--line);background:var(--soft);flex-wrap:wrap}
+
+  /* open items and about */
+  .two{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+  @media(max-width:800px){.two{grid-template-columns:1fr}}
+  .panel{padding:16px 18px}
+  .panel h3{font:500 16px var(--sans);margin:0 0 10px}
+  .item{border-top:1px solid var(--line);padding:11px 0;font-size:14.5px}
+  .item:first-of-type{border-top:0;padding-top:0}
+  .item b{font-weight:500}
+  .qq input{width:100%;margin-top:8px}
+  .done-msg{font-size:14px;margin-top:6px;color:var(--green);font-weight:500}
+  .perm{display:grid;grid-template-columns:1fr auto;gap:9px 10px;font-size:14.5px;align-items:center}
+  .perm .pl{justify-self:start}
+  .panel ul{margin:0;padding-left:18px;font-size:14.5px}
   .panel li{margin-bottom:6px}
-  aside .panel{border:1px solid var(--ink);padding:16px;background:rgba(255,255,255,.38)}
-  .two{display:grid;grid-template-columns:1fr 1fr;gap:36px}
-  @media(max-width:700px){.two{grid-template-columns:1fr}}
-  .perm{display:grid;grid-template-columns:1fr auto;gap:8px 10px;font-size:15px}
-  .perm b{font-weight:500}
-  .t{font:500 11px/1.7 var(--mono);letter-spacing:.1em;text-transform:uppercase;padding:0 8px;border:1px solid var(--ink);text-align:center}
-  .t.confirm{background-image:var(--hatch)}
-  .t.blocked{background:var(--acc);border-color:var(--acc);color:#fff}
-  .flag{border-left:3px solid var(--acc);padding:2px 0 2px 12px;font-size:14.5px;margin-bottom:12px}
-  .flag b{font-weight:500}
-  .qq{font-size:14.5px;margin-bottom:14px}
-  .qq input{width:100%;margin-top:6px;border:1px solid var(--ink);background:transparent;border-radius:0;padding:7px 9px;font:inherit;font-size:14px}
-  .done-msg{font-size:14px;margin-top:6px;font-weight:500}
-  .muted{color:var(--mute);font-size:13.5px}
+  h2.vh{font:300 30px/1.15 var(--sans);letter-spacing:-.015em;margin:0 0 4px}
+  .vsub{color:var(--mute);font-size:14.5px;margin:0 0 18px;max-width:70ch}
 
   /* backlog */
-  .bl{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+  aside .panel h3{font-size:15px;margin-bottom:2px}
+  .bl{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;margin-top:10px}
   .bl>div{min-width:0}
-  .bl h5{margin:0 0 6px;font:500 10.5px var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--mute)}
-  .row{display:flex;gap:6px;align-items:center;font-size:12px;padding:4px 6px;border:1px solid transparent;margin-bottom:3px;cursor:default}
-  .row .r{width:16px;color:var(--mute);flex:none;font:500 10.5px var(--mono)}
+  .bl .lbl{display:block;margin-bottom:6px}
+  .row{display:flex;gap:5px;align-items:center;font-size:12px;padding:3px 5px;border:1px solid transparent;border-radius:4px;margin-bottom:3px;cursor:default}
+  .row .r{width:14px;color:var(--mute);flex:none;font:500 10.5px var(--mono)}
   .row .id{font-weight:600;flex:none}
   .row .ti{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--mute)}
-  .row .d{flex:none;font:500 10.5px var(--mono)}
-  .row.pend{border:1px dashed var(--ink);cursor:pointer}
-  .row.acc{background:var(--ink);color:var(--paper);cursor:pointer}
-  .row.acc .r,.row.acc .ti,.row.acc .d{color:var(--paper)}
-  .d.down{color:var(--mute)} .d.new{color:var(--acc)}
-  .bnote{font-size:12.5px;color:var(--mute);margin-top:10px}
+  .row .d{flex:none;font:500 10.5px var(--mono);color:var(--mute)}
+  .row.pend{border:1px dashed #9a9da1;cursor:pointer}
+  .row.acc{background:var(--green-bg);cursor:pointer}
+  .d.up{color:var(--green)} .d.new{color:var(--blue)}
 </style>
 </head>
 <body>
-<header class="tb">
-  <div><small>Project</small><b>Juno</b></div>
-  <div><small>View</small><b>Weekly review</b></div>
-  <div><small>Week of</small><b>Dec 1</b></div>
-  <div><small>Status</small><b><i></i>Prototype · sample data only</b></div>
-</header>
+<div class="bar"><div class="in">
+  <h1><i></i>Juno</h1>
+  <span class="wk">Weekly review · week of Dec 1</span>
+  <span class="pl proto st">Prototype · sample data only</span>
+  <nav class="tabs" id="tabs">
+    <button data-v="review" class="on">Review <span class="ct" id="ctReview"></span></button>
+    <button data-v="themes">Customer themes <span class="ct">5</span></button>
+    <button data-v="open">Open items <span class="ct">4</span></button>
+    <button data-v="about">About Juno</button>
+  </nav>
+</div></div>
 
-<div class="layout">
+<div class="layout" id="layout">
   <main>
-    <section class="summary">
-      <div class="big" id="sumBig"></div>
-      <div class="mix" id="sumMix"></div>
-      <p class="ctx">From 3 new interviews, added to 14 earlier ones. Juno also has <a href="#open">2 questions and 2 flagged items</a> for you.</p>
-      <div class="progress"><div class="pt"><i id="pfill"></i></div><span id="ptext"></span></div>
+    <!-- Review -->
+    <section data-view="review">
+      <div class="summary">
+        <div class="big" id="sumBig"></div>
+        <div class="mix" id="sumMix"></div>
+        <p class="ctx">From 3 new interviews, added to 14 earlier ones. Juno also has <button class="lk" data-go="open">2 questions and 2 flagged items</button> for you.</p>
+        <div class="progress"><div class="pt"><i id="pfill"></i></div><span id="ptext"></span></div>
+      </div>
+      <div class="surface grid" id="grid"></div>
+      <p class="muted" style="margin-top:10px">Select a row to see the quotes, the open question, the tradeoff and how Juno scored it.</p>
     </section>
 
-    <div id="recs"></div>
-    <div id="themefilter"></div>
-    <div id="list"></div>
+    <!-- Themes -->
+    <section data-view="themes" hidden>
+      <h2 class="vh">What customers said</h2>
+      <p class="vsub">Themes from all 17 interviews. Our target persona is plan reviewers. Counts use different clients, not repeat mentions.</p>
+      <div class="surface"><div class="tw" id="themes"></div>
+        <div class="tfoot"><button class="btn" id="copyjson">Copy as JSON</button><span class="muted" id="copymsg">The same fields every week, ready for Confluence and Jira.</span></div>
+      </div>
+    </section>
 
-    <h2 class="sec" id="said">What customers said</h2>
-    <p class="secsub">Themes from all 17 interviews. Our target persona is plan reviewers. Select a theme to see the recommendation it led to.</p>
-    <div class="themes" id="themes"></div>
-    <details class="db">
-      <summary>Insights database (same fields every week, ready for Confluence and Jira)</summary>
-      <div class="tw"><table id="dbtable"></table></div>
-      <div class="cp"><button class="btn" id="copyjson">Copy as JSON</button><span class="sub" id="copymsg"></span></div>
-    </details>
+    <!-- Open items -->
+    <section data-view="open" hidden>
+      <h2 class="vh">Open items</h2>
+      <p class="vsub">Things Juno couldn't settle on its own.</p>
+      <div class="two">
+        <div class="surface panel">
+          <h3>Questions for you</h3>
+          <div class="item qq" id="q1">RS-198 "Improve review workflow." Is this about speeding up the reviewer's own pass, or about the handoff back to the applicant?
+            <div class="muted">I've asked twice already, so I've paused on this ticket until you answer.</div>
+            <input placeholder="Type an answer and press Enter">
+          </div>
+          <div class="item qq" id="q2">RS-244 has no description. Is it meant to solve the "where is my submittal" complaint from applicants?
+            <input placeholder="Type an answer and press Enter">
+          </div>
+        </div>
+        <div class="surface panel">
+          <h3>Flagged</h3>
+          <div class="item"><b>RS-150 Dark mode for viewer.</b> No client mentioned it in 17 interviews. I haven't changed it. Worth a look at sprint planning.</div>
+          <div class="item"><b>Code edition lookup.</b> 3 different clients asked for it and no ticket covers it. It's recommendation 4.</div>
+          <div class="item muted">Ignored on purpose: 17 backend and system maintenance tickets. Set aside: fee estimate requests (1 client).</div>
+        </div>
+      </div>
+    </section>
 
-    <h2 class="sec" id="open">Open items</h2>
-    <div class="two">
-      <div class="panel">
-        <h3>Questions for you</h3>
-        <div class="qq" id="q1">RS-198 "Improve review workflow." Is this about speeding up the reviewer's own pass, or about the handoff back to the applicant?
-          <div class="muted">I've asked twice already, so I've paused on this ticket until you answer.</div>
-          <input placeholder="Type an answer and press Enter">
+    <!-- About -->
+    <section data-view="about" hidden>
+      <h2 class="vh">About Juno</h2>
+      <p class="vsub">What it's allowed to do, and what it keeps between runs.</p>
+      <div class="two">
+        <div class="surface panel">
+          <h3>What Juno can do on its own</h3>
+          <div class="perm">
+            <span>Read transcripts and the backlog</span><span class="pl acc">Auto</span>
+            <span>Draft recommendations</span><span class="pl acc">Auto</span>
+            <span>Write to Jira</span><span class="pl needok">Needs your OK</span>
+            <span>Send anything to anyone</span><span class="pl blocked">Blocked</span>
+          </div>
+          <p class="muted" style="margin:12px 0 10px">It runs one pass a week, on new feedback only.</p>
+          <button class="btn" id="extra">Ask for an extra pass</button> <span class="muted" id="extramsg"></span>
         </div>
-        <div class="qq" id="q2">RS-244 has no description. Is it meant to solve the "where is my submittal" complaint from applicants?
-          <input placeholder="Type an answer and press Enter">
+        <div class="surface panel">
+          <h3>What Juno remembers</h3>
+          <ul>
+            <li>Who said what, so it can keep weighting the target persona</li>
+            <li>How your team manages the backlog</li>
+            <li>How the focus of customer feedback shifts week to week</li>
+          </ul>
+          <p class="muted" style="margin:10px 0 0">You decide when anything expires. In two months I'll ask whether to keep it.</p>
         </div>
       </div>
-      <div class="panel">
-        <h3>Flagged</h3>
-        <div class="flag"><b>RS-150 Dark mode for viewer.</b> No client mentioned it in 17 interviews. I haven't changed it. Worth a look at sprint planning.</div>
-        <div class="flag"><b>Code edition lookup.</b> 3 different clients asked for it and no ticket covers it. It's recommendation 4.</div>
-        <div class="muted">Ignored on purpose: 17 backend and system maintenance tickets. Set aside: fee estimate requests (1 client).</div>
-      </div>
-    </div>
-
-    <h2 class="sec">About Juno</h2>
-    <div class="two">
-      <div class="panel">
-        <h3>What Juno can do on its own</h3>
-        <div class="perm">
-          <b>Read</b><span class="t auto">auto</span>
-          <b>Draft</b><span class="t auto">auto</span>
-          <b>Write</b><span class="t confirm">confirm</span>
-          <b>Send</b><span class="t blocked">blocked</span>
-        </div>
-        <div class="muted" style="margin-top:8px">Juno drafts changes and waits for your OK. Nothing is created or edited in Jira without it. It runs one pass a week.</div>
-        <div style="margin-top:10px"><button class="btn" id="extra">Ask for an extra pass</button> <span class="sub" id="extramsg"></span></div>
-      </div>
-      <div class="panel">
-        <h3>What Juno remembers</h3>
-        <ul>
-          <li>Who said what, so it can keep weighting the target persona</li>
-          <li>How your team manages the backlog</li>
-          <li>How the focus of customer feedback shifts week to week</li>
-        </ul>
-        <div class="muted" style="margin-top:6px">You decide when anything expires. In two months I'll ask whether to keep it.</div>
-      </div>
-    </div>
+    </section>
   </main>
 
-  <aside>
-    <div class="panel">
+  <aside data-view="review">
+    <div class="surface panel">
       <h3>Backlog ranking</h3>
-      <p class="secsub" style="margin-bottom:8px">Updates as you accept or reject.</p>
+      <div class="muted">Updates as you accept or reject.</div>
       <div class="bl">
-        <div><h5>Now</h5><div id="before"></div></div>
-        <div><h5>If you follow Juno</h5><div id="after"></div></div>
+        <div><span class="lbl">Now</span><div id="before"></div></div>
+        <div><span class="lbl">If you follow Juno</span><div id="after"></div></div>
       </div>
-      <div class="bnote">Dashed = suggested. Green = accepted. Select a highlighted row to jump to its recommendation.</div>
+      <div class="muted" style="margin-top:8px;font-size:12.5px">Dashed = suggested. Green = accepted.</div>
     </div>
   </aside>
 </div>
@@ -263,11 +279,11 @@ function tier(clients){
 }
 
 const themes=[
-  {id:"t1", ins:"INS-001", name:"Re-typing corrections by hand", trend:"rising", trendText:"Rising · 2 → 6 mentions", mentions:6, clients:5, newThis:2, rev:5, app:1, recs:[1], ticket:"RS-172", note:"Linked to RS-172"},
-  {id:"t2", ins:"INS-002", name:"Can't see what changed between versions", trend:"steady", trendText:"Steady · 7 mentions", mentions:7, clients:6, newThis:0, rev:4, app:3, recs:[2], ticket:"RS-205", note:"Linked to RS-205"},
-  {id:"t3", ins:"INS-003", name:"Where is my submittal?", trend:"new", trendText:"New this month · 4 mentions", mentions:4, clients:4, newThis:2, rev:0, app:4, recs:[3], ticket:"RS-244 (unclear)", note:"RS-244 is close, but has no description"},
-  {id:"t4", ins:"INS-004", name:"Code edition lookup", trend:"new", trendText:"New · 3 mentions", mentions:3, clients:3, newThis:1, rev:0, app:3, recs:[4], ticket:"None", note:"Not in the backlog or roadmap"},
-  {id:"t5", ins:"INS-005", name:"Fee estimate requests", trend:"fading", trendText:"Fading · no new mentions in 6 weeks", mentions:1, clients:1, newThis:0, rev:0, app:1, recs:[], ticket:"None", note:"Set aside, no action suggested"}
+  {id:"t1", ins:"INS-001", name:"Re-typing corrections by hand", trend:"rising", trendText:"Rising · 2 → 6 mentions", mentions:6, clients:5, rev:5, app:1, recs:[1], ticket:"RS-172", note:"Linked to RS-172"},
+  {id:"t2", ins:"INS-002", name:"Can't see what changed between versions", trend:"steady", trendText:"Steady · 7 mentions", mentions:7, clients:6, rev:4, app:3, recs:[2], ticket:"RS-205", note:"Linked to RS-205"},
+  {id:"t3", ins:"INS-003", name:"Where is my submittal?", trend:"new", trendText:"New this month", mentions:4, clients:4, rev:0, app:4, recs:[3], ticket:"RS-244 (unclear)", note:"RS-244 is close, but has no description"},
+  {id:"t4", ins:"INS-004", name:"Code edition lookup", trend:"new", trendText:"New", mentions:3, clients:3, rev:0, app:3, recs:[4], ticket:"None", note:"Not in the backlog or roadmap"},
+  {id:"t5", ins:"INS-005", name:"Fee estimate requests", trend:"fading", trendText:"Fading · quiet for 6 weeks", mentions:1, clients:1, rev:0, app:1, recs:[], ticket:"None", note:"Set aside, no action suggested"}
 ];
 
 const W={mentions:.40, persona:.25, recency:.15, fit:.20};
@@ -369,137 +385,102 @@ const base=[
 ];
 
 const state={}; recs.forEach(r=>state[r.id]={s:"pending",open:false});
-let themeSel=null;
-
 const $=id=>document.getElementById(id);
-const pillText=a=>a==="up"?"Move up":a==="keep"?"Keep":"New ticket";
 const plural=(n,one,many)=>n+" "+(n===1?one:many);
+const typeText=a=>a==="up"?"Move up":a==="keep"?"Keep":"New ticket";
+const typeCls=a=>a==="new"?"newt":a;
 
-/* The score in words: who asked, and how well a ticket matches. */
-function evline(r){
-  const p=r.people.rev===0?"applicants only, not our target persona"
-        :r.people.rev>=2*r.people.app?"mostly plan reviewers, our target persona"
-        :"plan reviewers and applicants";
-  const f=r.factors.fit.v, fit=f>=80?"clear ticket match":f>=40?"partial ticket match":"no matching ticket";
-  return `${r.clients} different clients · ${p} · ${fit}`;
+function persona(p){
+  if(p.rev===0) return ["app","Applicants only"];
+  if(p.rev>=2*p.app) return ["rev","Mostly reviewers"];
+  return ["mix","Reviewers and applicants"];
+}
+function match(r){
+  const f=r.factors.fit.v;
+  return f>=80?["clear","Clear ticket match"]:f>=40?["partial","Partial match"]:["none","No ticket"];
 }
 function where(r){
-  if(r.action==="new") return `<span class="gap">Not in the backlog or roadmap</span><span>· suggested rank ${r.to}</span>`;
-  if(r.action==="keep") return `<span>${r.ticket} · stays at rank ${r.to}</span>`;
-  return `<span>${r.ticket} · rank ${r.from} → ${r.to}</span>`;
+  if(r.action==="new") return `<span class="gap">Not in the backlog or roadmap</span> · suggested rank ${r.to}`;
+  if(r.action==="keep") return `${r.ticket} · stays at rank ${r.to}`;
+  return `${r.ticket} · rank ${r.from} → ${r.to}`;
+}
+function pbar(label,n,total,cls){
+  return `<div class="pbar"><span class="lab">${label}</span><span class="track"><i class="${cls}" style="width:${total?Math.round(n/total*100):0}%"></i></span><span class="n">${n}/${total}</span></div>`;
 }
 
-function pbar(label, n, total, cls, extra){
-  return `<div class="pbar"><span class="lab">${label}</span><span class="track"><i class="${cls}" style="width:${total?Math.round(n/total*100):0}%"></i></span><span class="num">${n}/${total}</span>${extra||""}</div>`;
+/* views */
+function setView(v){
+  document.querySelectorAll("[data-view]").forEach(s=>s.hidden=s.dataset.view!==v);
+  document.querySelectorAll("#tabs button").forEach(b=>b.classList.toggle("on",b.dataset.v===v));
+  $("layout").classList.toggle("wide",v!=="review");
+  window.scrollTo(0,0);
 }
+$("tabs").onclick=e=>{const b=e.target.closest("button[data-v]"); if(b) setView(b.dataset.v)};
+document.querySelectorAll("[data-go]").forEach(b=>b.onclick=()=>setView(b.dataset.go));
 
 function renderSummary(){
   const n=recs.length, c=a=>recs.filter(r=>r.action===a).length;
   $("sumBig").textContent=plural(n,"recommendation","recommendations")+" this week";
-  $("sumMix").textContent=[c("up")&&c("up")+" move up", c("keep")&&c("keep")+" keep", c("new")&&plural(c("new"),"new ticket","new tickets")].filter(Boolean).join(" · ");
+  $("sumMix").innerHTML=[["up",c("up")+" move up"],["keep",c("keep")+" keep"],["newt",plural(c("new"),"new ticket","new tickets")]]
+    .map(([k,t])=>`<span class="pl ${k}">${t}</span>`).join("");
   const done=Object.values(state).filter(x=>x.s!=="pending").length;
   $("pfill").style.width=(done/n*100)+"%";
   $("ptext").textContent=done===n?"All reviewed":`${done} of ${n} reviewed`;
-}
-
-function scoreBlock(r){
-  const rows=Object.keys(W).map(k=>`
-    <div class="frow"><span>${FL[k]}</span><span class="w">${Math.round(W[k]*100)}%</span>
-      <span class="track"><i style="width:${r.factors[k].v}%"></i></span><b>${r.factors[k].v}</b>
-      <div class="fnote">${r.factors[k].note}</div></div>`).join("");
-  return `<div class="score">
-    <div class="formula">Priority score ${r.score} = 40% mentions + 25% target persona + 15% recency + 20% ticket fit. Each part is scored 0 to 100.</div>
-    ${rows}
-    <div class="confline"><b>Confidence ${r.conf}%</b> · how sure Juno is that the evidence and ticket match. ${r.confNote}</div>
-  </div>`;
+  $("ctReview").textContent=n-done;
 }
 
 function detail(r,st){
   const rt=themes.find(t=>t.id===r.theme), tr=tier(r.clients);
+  const rows=Object.keys(W).map(k=>`
+    <div class="frow"><span>${FL[k]}</span><span class="w">${Math.round(W[k]*100)}%</span>
+      <span class="track"><i style="width:${r.factors[k].v}%"></i></span><b>${r.factors[k].v}</b>
+      <div class="fnote">${r.factors[k].note}</div></div>`).join("");
   return `<div class="detail">
-    <div class="label">Open question</div>
-    <div class="amb">${r.ambiguity}</div>
-    <div class="label">What customers said</div>
-    ${r.evidence.map(e=>`<div class="evidence ${e.t?"target":""}">“${e.q}”<small>${e.c} · Interview ${e.i} · ${e.who}${e.t?" · target persona":""} · ${e.mtg}</small></div>`).join("")}
-    <div class="label">Who raised it</div>
-    ${pbar("Reviewers",r.people.rev,REV,"rev")}
-    ${pbar("Applicants",r.people.app,APP,"app")}
-    <div class="label">Tradeoff</div>
-    <div class="plain">${r.trade}</div>
-    <div class="label">How Juno scored it</div>
-    ${scoreBlock(r)}
-    <div class="label">Rule that applies</div>
-    <div class="plain"><b>${tr.label}.</b> ${tr.text} <button class="chip" data-theme="${rt.id}">Theme: ${rt.name}</button></div>
-    <div class="ask"><input placeholder="Ask Juno a follow-up question"><button class="btn primary" data-a="send">Ask</button></div>
-    ${st.reply?`<div class="reply"><b>Juno:</b> ${st.reply}</div>`:""}
+    <div class="fld"><span class="lbl">Open question</span><div class="oqv">${r.ambiguity}</div></div>
+    <div class="fld"><span class="lbl">What customers said</span><div>${r.evidence.map(e=>`<div class="quote ${e.t?"t":""}">“${e.q}”<small>${e.c} · Interview ${e.i} · ${e.who}${e.t?" · target persona":""} · ${e.mtg}</small></div>`).join("")}</div></div>
+    <div class="fld"><span class="lbl">Who raised it</span><div>${pbar("Reviewers",r.people.rev,REV,"rv")}${pbar("Applicants",r.people.app,APP,"ap")}</div></div>
+    <div class="fld"><span class="lbl">Tradeoff</span><div>${r.trade}</div></div>
+    <div class="fld"><span class="lbl">Priority score</span><div><div style="margin-bottom:6px"><b style="font-weight:500">${r.score} of 100.</b> <span class="muted">Each part is scored 0 to 100 and weighted.</span></div>${rows}
+      <div class="muted" style="margin-top:8px"><b style="font-weight:500;color:var(--ink)">Confidence ${r.conf}%.</b> ${r.confNote}</div></div></div>
+    <div class="fld"><span class="lbl">Rule</span><div><b style="font-weight:500">${tr.label}.</b> ${tr.text}</div></div>
+    <div class="fld"><span class="lbl">Theme</span><div><button class="lk" style="color:var(--ink);padding:0" data-a="theme">${rt.name}</button></div></div>
+    <div class="fld"><span class="lbl">Ask Juno</span><div><div class="ask"><input placeholder="Ask a follow-up question"><button class="btn" data-a="send">Ask</button></div>${st.reply?`<div class="reply"><b style="font-weight:500">Juno:</b> ${st.reply}</div>`:""}</div></div>
   </div>`;
 }
 
 function confirmBox(r,st){
   if(st.decided) return `<div class="confirm">${st.written?"Written to Jira after your confirmation. Nothing was sent to anyone.":"Not written. The draft stays here for you."}</div>`;
-  return `<div class="confirm"><b>Draft ready.</b> Writing to Jira needs your OK.
+  return `<div class="confirm"><b style="font-weight:500">Draft ready.</b> Writing to Jira needs your OK.
     <pre>${r.draft}</pre>
-    <button class="btn good" data-w="yes">Confirm write</button> <button class="btn" data-w="no">Not now</button></div>`;
+    <button class="btn dark" data-w="yes">Confirm write</button> <button class="btn" data-w="no">Not now</button></div>`;
 }
 
-function renderList(){
-  const list=$("list"); list.innerHTML="";
-  const th=themes.find(t=>t.id===themeSel);
-  $("themefilter").innerHTML=th?`<div class="themefilter">Showing the recommendation for theme: <b>${th.name}</b> <button id="clr">Show all</button></div>`:"";
-  if(th) $("clr").onclick=()=>{themeSel=null;renderAll()};
-  const shown=recs.filter(r=>!th||th.recs.includes(r.id));
-  if(!shown.length){list.innerHTML='<div class="empty">This theme has no recommendation. '+th.note+'.</div>';return}
-  shown.forEach(r=>{
-    const st=state[r.id];
+function renderGrid(){
+  const g=$("grid");
+  g.innerHTML=`<div class="ghead"><span></span><span class="lbl">#</span><span class="lbl">Recommendation</span><span class="lbl">Type</span><span class="lbl">Evidence</span><span class="lbl" style="text-align:right">Decision</span></div>`;
+  recs.forEach(r=>{
+    const st=state[r.id], [pc,pt]=persona(r.people), [mc,mt]=match(r), dec=st.s!=="pending";
     const el=document.createElement("div");
     el.id="rec-"+r.id;
-    if(st.s!=="pending"){
-      el.className="card done "+(st.s==="rejected"?"rej":"");
-      el.innerHTML=`<div class="row1"><div class="rank">${r.id}</div><div class="t">${r.title}</div>
-        <span class="st ${st.s==="accepted"?"a":"r"}">${st.s==="accepted"?"Accepted":"Rejected"}</span>
-        <button class="btn" data-a="undo">Undo</button></div>
-        ${st.s==="accepted"?confirmBox(r,st):""}`;
-    }else{
-      el.className="card";
-      el.innerHTML=`
-        <div class="top">
-          <div class="rank">${r.id}</div>
-          <div style="flex:1;min-width:0">
-            <h3>${r.title}</h3>
-            <div class="meta"><span class="pill ${r.action}">${pillText(r.action)}</span>${where(r)}</div>
-          </div>
-        </div>
-        <p class="why">${r.short}</p>
-        <p class="ev">${evline(r)} · <span class="q">1 open question</span></p>
-        <div class="actions">
-          <button class="btn good" data-a="accept">Accept</button>
-          <button class="btn" data-a="reject">Reject</button>
-          <button class="link" data-a="toggle" aria-expanded="${st.open}">${st.open?"Hide details":"Show evidence and details"}</button>
-        </div>
-        ${st.open?detail(r,st):""}`;
-    }
+    el.className="rec"+(dec?" dec":"")+(st.s==="rejected"?" rj":"");
+    el.innerHTML=`
+      <div class="rrow">
+        <button class="car" data-a="toggle" aria-expanded="${st.open}" aria-label="Show details">▶</button>
+        <span class="num">${r.id}</span>
+        <div><div class="ttl">${r.title}</div><div class="why">${r.short}</div>
+          <div class="wh">${where(r)} · <span class="oq">1 open question</span></div></div>
+        <div class="c-type"><span class="pl ${typeCls(r.action)}">${typeText(r.action)}</span></div>
+        <div class="c-ev"><b>${r.clients} clients</b><span class="pl ${pc}">${pt}</span><span class="pl ${mc}">${mt}</span></div>
+        <div class="c-act">${dec
+          ?`<span class="pl ${st.s==="accepted"?"acc":"rej"}">${st.s==="accepted"?"Accepted":"Rejected"}</span><button class="lk" data-a="undo">Undo</button>`
+          :`<button class="btn dark" data-a="accept">Accept</button><button class="btn" data-a="reject">Reject</button>`}</div>
+      </div>
+      ${st.open?detail(r,st):""}
+      ${st.s==="accepted"?confirmBox(r,st):""}`;
+    el.querySelector(".rrow").onclick=e=>{ if(!e.target.closest("button,input")) act(r,"toggle",el) };
     el.querySelectorAll("[data-a]").forEach(b=>b.onclick=()=>act(r,b.dataset.a,el));
-    el.querySelectorAll(".confirm [data-w]").forEach(b=>b.onclick=()=>{st.written=b.dataset.w==="yes";st.decided=true;renderAll()});
-    const tc=el.querySelector("[data-theme]");
-    if(tc) tc.onclick=()=>{themeSel=r.theme;renderAll();$("said").scrollIntoView({behavior:"smooth"})};
-    list.appendChild(el);
-  });
-}
-
-function renderThemes(){
-  $("themes").innerHTML=themes.map(t=>`
-    <button class="theme ${themeSel===t.id?"sel":""}" data-t="${t.id}">
-      <h4>${t.name}</h4>
-      <span class="trend ${t.trend}">${t.trendText}</span>
-      ${t.newThis?`<span class="trend fresh">+${t.newThis} this week</span>`:""}
-      <div class="cl"><b>${plural(t.clients,"client","different clients")}</b> · ${plural(t.mentions,"mention","mentions")}</div>
-      ${pbar("Reviewers",t.rev,REV,"rev")}
-      ${pbar("Applicants",t.app,APP,"app")}
-      <div class="links">${t.recs.length?`<b>→ Recommendation ${t.recs.join(", ")}</b> · `:""}${t.note}</div>
-    </button>`).join("");
-  document.querySelectorAll(".theme").forEach(b=>b.onclick=()=>{
-    themeSel=themeSel===b.dataset.t?null:b.dataset.t; renderAll();
-    if(themeSel) $("recs").scrollIntoView({behavior:"smooth"});
+    el.querySelectorAll("[data-w]").forEach(b=>b.onclick=()=>{st.written=b.dataset.w==="yes";st.decided=true;renderAll()});
+    g.appendChild(el);
   });
 }
 
@@ -512,10 +493,25 @@ function insightRows(){
       ambiguity:r?r.ambiguity:"None flagged", confidence:r?r.conf/100:null};
   });
 }
-function renderDb(){
-  const rows=insightRows(), cols=Object.keys(rows[0]);
-  $("dbtable").innerHTML="<tr>"+cols.map(c=>`<th>${c}</th>`).join("")+"</tr>"+
-    rows.map(r=>"<tr>"+cols.map(c=>`<td>${r[c]===null?"":r[c]}</td>`).join("")+"</tr>").join("");
+function renderThemes(){
+  $("themes").innerHTML=`<div class="thead"><span class="lbl">Theme</span><span class="lbl">Trend</span><span class="lbl">Clients</span><span class="lbl">Reviewers</span><span class="lbl">Applicants</span><span class="lbl">Recommendation</span></div>`+
+  themes.map(t=>`<div class="trow">
+      <div><div class="nm">${t.name}</div><div class="nt">${t.note}</div></div>
+      <div><span class="pl ${t.trend}">${t.trendText}</span></div>
+      <div class="cnt">${t.clients}</div>
+      <div>${pbar("",t.rev,REV,"rv")}</div>
+      <div>${pbar("",t.app,APP,"ap")}</div>
+      <div>${t.recs.length?`<button class="btn" data-rec="${t.recs[0]}">Open ${t.recs[0]} →</button>`:'<span class="muted">None</span>'}</div>
+    </div>`).join("");
+  document.querySelectorAll("#themes [data-rec]").forEach(b=>b.onclick=()=>jump(+b.dataset.rec));
+}
+
+function jump(id){
+  setView("review");
+  if(state[id].s==="pending") state[id].open=true;
+  renderAll();
+  const c=$("rec-"+id);
+  if(c){c.scrollIntoView({behavior:"smooth",block:"center"});c.classList.add("flash");setTimeout(()=>c.classList.remove("flash"),1200)}
 }
 
 function buildAfter(){
@@ -533,21 +529,17 @@ function buildAfter(){
   });
   return list;
 }
-
 function renderBacklog(){
   $("before").innerHTML=base.map((t,i)=>`<div class="row"><span class="r">${i+1}</span><span class="id">${t.id}</span><span class="ti">${t.t}</span></div>`).join("");
   $("after").innerHTML=buildAfter().map((t,i)=>{
     const rank=i+1; let d="";
     if(t.cur===null) d='<span class="d new">New</span>';
     else if(t.cur>rank) d=`<span class="d up">▲${t.cur-rank}</span>`;
-    else if(t.cur<rank) d=`<span class="d down">▼${rank-t.cur}</span>`;
+    else if(t.cur<rank) d=`<span class="d">▼${rank-t.cur}</span>`;
     const cls=t.rec?(state[t.rec].s==="accepted"?"acc":"pend"):"";
     return `<div class="row ${cls}" ${t.rec?`data-rec="${t.rec}"`:""}><span class="r">${rank}</span><span class="id">${t.id==="NEW"?"New":t.id}</span><span class="ti">${t.t}</span>${d}</div>`;
   }).join("");
-  document.querySelectorAll("#after [data-rec]").forEach(row=>row.onclick=()=>{
-    themeSel=null; renderAll();
-    const c=$("rec-"+row.dataset.rec); if(c){c.scrollIntoView({behavior:"smooth",block:"center"});c.classList.add("flash");setTimeout(()=>c.classList.remove("flash"),1200)}
-  });
+  document.querySelectorAll("#after [data-rec]").forEach(row=>row.onclick=()=>jump(+row.dataset.rec));
 }
 
 function act(r,a,el){
@@ -556,6 +548,7 @@ function act(r,a,el){
   if(a==="reject"){st.s="rejected";st.open=false}
   if(a==="undo"){st.s="pending";st.decided=false;st.written=false}
   if(a==="toggle"){st.open=!st.open}
+  if(a==="theme"){setView("themes");return}
   if(a==="send"){
     const v=el.querySelector(".ask input").value.trim(); if(!v)return;
     st.reply="Sample reply. In the real version, I'd answer from the transcripts and tickets and cite them. Your question was: “"+v+"”";
@@ -563,12 +556,12 @@ function act(r,a,el){
   renderAll();
 }
 
-function renderAll(){renderSummary();renderList();renderThemes();renderBacklog()}
+function renderAll(){renderSummary();renderGrid();renderBacklog()}
 
 $("extra").onclick=()=>{ $("extramsg").textContent="Sample only. In the real version, Juno would run again on new feedback only."; };
 $("copyjson").onclick=()=>{
   const txt=JSON.stringify(insightRows(),null,2);
-  const done=ok=>{$("copymsg").textContent=ok?"Copied.":"Couldn't copy. Select the table instead."};
+  const done=ok=>{$("copymsg").textContent=ok?"Copied.":"Couldn't copy from this page."};
   if(navigator.clipboard&&navigator.clipboard.writeText) navigator.clipboard.writeText(txt).then(()=>done(true),()=>done(false));
   else done(false);
 };
@@ -579,7 +572,7 @@ $("copyjson").onclick=()=>{
   });
 });
 
-renderDb();
+renderThemes();
 renderAll();
 </script>
 </body>
