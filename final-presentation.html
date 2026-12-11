@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Is Juno worth keeping? · final presentation (draft)</title>
+<style>
+  :root{
+    --ink:#1c2430; --muted:#5d6877; --line:#e1e5ea; --bg:#f6f7f9; --card:#fff;
+    --brown:#9a5b1e; --mauve:#a96aa0; --violet:#7a5fd1; --blue:#4a55d9;
+    --good:#13795b; --good-bg:#e5f5ee; --warn:#a85a00; --warn-bg:#fff2de; --bad:#b3261e; --bad-bg:#fde8e6;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;height:100%}
+  body{font:18px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--ink);background:var(--bg)}
+  .deck{height:100vh;overflow-y:auto;scroll-snap-type:y mandatory;scroll-behavior:smooth}
+  .slide{min-height:100vh;scroll-snap-align:start;padding:56px 8vw 64px;display:flex;flex-direction:column;justify-content:center;gap:18px;position:relative;border-bottom:1px solid var(--line)}
+  .slide:nth-child(even){background:#fff}
+  .eyebrow{font-size:13px;letter-spacing:.12em;text-transform:uppercase;font-weight:700;color:var(--blue)}
+  h1{font-size:clamp(34px,5vw,58px);line-height:1.1;margin:0}
+  h2{font-size:clamp(26px,3.4vw,38px);line-height:1.2;margin:0}
+  p{margin:0}
+  .lead{font-size:clamp(18px,2vw,24px);color:var(--muted);max-width:62ch}
+  .muted{color:var(--muted)}
+  .small{font-size:14px;color:var(--muted)}
+  .banner{background:var(--warn-bg);color:var(--warn);border-radius:10px;padding:12px 16px;font-size:15px;max-width:72ch}
+  .num{display:inline-grid;place-items:center;width:46px;height:46px;border-radius:50%;border:3px solid;font-weight:700;font-size:22px;flex:none}
+  .head{display:flex;align-items:center;gap:16px}
+  .c1{color:var(--brown);border-color:var(--brown)} .c2{color:var(--mauve);border-color:var(--mauve)}
+  .c3{color:var(--violet);border-color:var(--violet)} .c4{color:var(--blue);border-color:var(--blue)}
+  .grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+  @media(max-width:900px){.grid3{grid-template-columns:1fr}}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px 18px}
+  .slide:nth-child(even) .card{background:var(--bg)}
+  .card h3{margin:0 0 6px;font-size:18px}
+  .card p{font-size:16px;color:var(--muted)}
+  .quote{font-size:clamp(22px,2.8vw,32px);line-height:1.35;border-left:6px solid var(--brown);padding-left:20px;max-width:46ch}
+  .kd{display:inline-block;font-size:14px;font-weight:700;color:var(--brown)}
+  .kd span{color:var(--ink);font-weight:600}
+  table{border-collapse:collapse;width:100%;font-size:15px}
+  th,td{text-align:left;vertical-align:top;padding:10px 12px;border-bottom:1px solid var(--line)}
+  th{font-size:12px;letter-spacing:.1em;text-transform:uppercase}
+  th.a{color:var(--blue)} th.b{color:var(--brown)} th.c{color:var(--mauve)} th.d{color:var(--muted)}
+  td.lens{font-weight:700;font-size:18px;white-space:nowrap}
+  td small{display:block;color:var(--muted);font-weight:400;font-size:13px}
+  td ul{margin:4px 0 0;padding-left:18px}
+  td li{margin-bottom:3px}
+  .chip{display:inline-block;font-size:12px;font-weight:700;padding:2px 9px;border-radius:999px;white-space:nowrap}
+  .chip.todo{background:var(--warn-bg);color:var(--warn)}
+  .chip.prop{background:#eceff3;color:var(--muted)}
+  .timeline{display:grid;grid-template-columns:3fr 4fr 1.6fr 1.9fr;gap:6px;font-size:14px}
+  .timeline div{border-radius:8px;padding:10px 12px}
+  .tl1{background:#f0e6d8;color:var(--brown)} .tl2{background:#e8e3f8;color:var(--violet)} .tl3,.tl4{background:#e3e6fb;color:var(--blue);font-weight:700}
+  .timeline b{display:block}
+  .cols{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+  @media(max-width:900px){.cols{grid-template-columns:1fr}}
+  .col{border-radius:12px;padding:16px 18px;border:1px solid var(--line);background:#fff}
+  .col h3{margin:0 0 4px;font-size:22px}
+  .col.inv{border-top:6px solid var(--good)} .col.fix{border-top:6px solid var(--warn)} .col.stop{border-top:6px solid var(--bad)}
+  .col ul{margin:8px 0 0;padding-left:18px;font-size:15px}
+  .col li{margin-bottom:5px}
+  .col .then{margin-top:10px;font-size:15px;background:var(--bg);border-radius:8px;padding:8px 10px}
+  ol.steps{margin:0;padding-left:22px;font-size:16px}
+  ol.steps li{margin-bottom:8px}
+  .foot{position:absolute;left:8vw;right:8vw;bottom:18px;display:flex;justify-content:space-between;font-size:12px;color:var(--muted)}
+  .nav{position:fixed;right:20px;top:14px;display:flex;gap:6px;z-index:5}
+  .nav button{border:1px solid var(--line);background:#fff;border-radius:8px;padding:6px 12px;font:inherit;font-size:14px;cursor:pointer}
+  @media print{
+    .deck{height:auto;overflow:visible}.nav{display:none}
+    .slide{page-break-after:always;min-height:auto;height:100vh;border:0}
+  }
+</style>
+</head>
+<body>
+<div class="deck" id="deck">
+
+<!-- 1 -->
+<section class="slide">
+  <div class="eyebrow">Module 6 · Prove the AI feature is worth keeping</div>
+  <h1>Is Juno worth keeping?</h1>
+  <p class="lead">Juno turns discovery interviews into backlog recommendations. This deck sets out how we'll decide whether it helps the team work on what matters to users, judged by what users do and not by surveys.</p>
+  <div class="banner"><b>Where we are:</b> the plan is set, but nothing has been measured yet. No baselines are recorded, no real Juno runs have been scored, and the prototype used sample data. Targets marked "proposed" need the team's agreement once the baseline is in.</div>
+  <div class="foot"><span>Juno · final presentation (draft)</span><span>1 / 9</span></div>
+</section>
+
+<!-- 2 -->
+<section class="slide">
+  <div class="eyebrow">The problem</div>
+  <h2>Priorities should follow what users need</h2>
+  <p class="lead">After a round of discovery interviews, someone has to reread the notes, group what came up, and check it against the backlog before sprint planning. That's slow, and it's hard to keep the full picture in view, so the work can drift from what users need. Juno does the groundwork each week and proposes priorities with the evidence behind each one. The PM makes the call.</p>
+  <div class="grid3">
+    <div class="card"><h3>What it reads</h3><p>Anonymized interview transcripts and the Jira backlog. It leaves out backend and system maintenance tickets on purpose.</p></div>
+    <div class="card"><h3>What it produces</h3><p>One pass a week, on new feedback only. Each recommendation shows the quotes, how many different clients raised it, how the score was built, and what is still unclear.</p></div>
+    <div class="card"><h3>Where it stops</h3><p>It reads and drafts on its own. Writing to Jira needs the PM's confirmation, and sending is blocked. The PM accepts or rejects each recommendation in a weekly review.</p></div>
+  </div>
+  <p class="small">The prototype tested one assumption: a PM can judge a recommendation quickly when the evidence, the ticket and the tradeoff are on one card. It ran on invented data.</p>
+  <div class="foot"><span>Juno · final presentation (draft)</span><span>2 / 9</span></div>
+</section>
+
+<!-- 3 -->
+<section class="slide">
+  <div class="head"><span class="num c1">1</span><div><div class="eyebrow" style="color:var(--brown)">Step 1 · Name the goal</div><h2>What should be different because Juno exists?</h2></div></div>
+  <p class="quote">The team works on the things that matter most to users, and we can confirm it from what users do, without relying on surveys.</p>
+  <div class="grid3">
+    <div class="card"><h3>How we'll know without surveys</h3><p>Three kinds of evidence: what the team puts in each sprint, whether the clients who asked for a feature use it after it ships, and whether the related workflow improves in the product. Interviews are Juno's input. We don't use more stated opinions to judge it.</p></div>
+    <div class="card"><h3>Why this goal</h3><p>The prototype showed a PM can judge a recommendation quickly. The harder question is whether following those recommendations points the team at work users actually use.</p></div>
+    <div class="card"><h3>What we won't trade away</h3><p>Quality, safety and cost stay in view. Time saved is a check that Juno isn't adding work, not the point of it.</p></div>
+  </div>
+  <div class="kd">Key decision: <span>which goal matters most. Proposed: the team works on what matters to users, shown by behavior.</span></div>
+  <div class="foot"><span>Juno · final presentation (draft)</span><span>3 / 9</span></div>
+</section>
+
+<!-- 4 -->
+<section class="slide">
+  <div class="eyebrow">What we'll measure</div>
+  <h2>The four measures we already use, adapted for AI</h2>
+  <table>
+    <tr><th class="a">You already track</th><th class="b">What changes with AI</th><th class="c">How we'll measure Juno</th></tr>
+    <tr>
+      <td class="lens">Adoption<small>Whether people use the feature</small></td>
+      <td>Usage alone can hide heavy rewriting, so we also look at how much of the output people keep.</td>
+      <td><ul><li><b>Share of recommendations the PM accepts without rewriting</b></li><li><b>Share of accepted recommendations that reach a sprint</b></li></ul></td>
+    </tr>
+    <tr>
+      <td class="lens">Quality<small>Bugs and uptime</small></td>
+      <td>Output can get worse after a model update even when we release nothing, so we re-run the human evaluation on a schedule.</td>
+      <td><b>Human eval pass rate from the rubric.</b> Re-run every fourth weekly run, and after any model, prompt or data change.</td>
+    </tr>
+    <tr>
+      <td class="lens">Cost<small>Infrastructure, mostly fixed</small></td>
+      <td>Each request has a token cost, and checking the output takes someone's time. Both count.</td>
+      <td><b>Model cost per weekly run, plus the PM's minutes checking it.</b> PM hours on the priority case should not rise.</td>
+    </tr>
+    <tr>
+      <td class="lens">Impact<small>Conversion, retention, time saved</small></td>
+      <td>The comparison is how the work was done before the AI, so we need a baseline recorded before Juno. We use behavior, not surveys.</td>
+      <td><ul><li><b>Sprint alignment:</b> share of sprint work backed by 3 or more different clients</li><li><b>Hit rate:</b> share of shipped features that the clients who asked for them use within 30 days</li><li><b>Workflow outcomes</b> for shipped themes, such as review rounds per submittal</li></ul></td>
+    </tr>
+  </table>
+  <div class="foot"><span>Juno · final presentation (draft)</span><span>4 / 9</span></div>
+</section>
+
+<!-- 5 -->
+<section class="slide">
+  <div class="head"><span class="num c2">2</span><div><div class="eyebrow" style="color:var(--mauve)">Step 2 · Record a baseline</div><h2>Recording how we work today</h2></div></div>
+  <table>
+    <tr><th class="d">Measure</th><th class="d">What "before" means</th><th class="d">How we record it</th><th class="d">Status</th></tr>
+    <tr><td><b>Sprint alignment</b></td><td>Share of work in the last six months backed by 3 or more different clients</td><td>Match closed sprint items to interview notes</td><td><span class="chip todo">Not yet measured</span></td></tr>
+    <tr><td><b>Hit rate</b></td><td>Of the features shipped in the last six months, the share used by the clients who asked within 30 days</td><td>Jira ship dates plus product usage by client</td><td><span class="chip todo">Not yet measured</span></td></tr>
+    <tr><td><b>Days to ticket</b></td><td>For themes raised by 5 or more clients, days until a ticket entered a sprint</td><td>Look back through Jira and interview notes</td><td><span class="chip todo">Not yet measured</span></td></tr>
+    <tr><td><b>Quality of today's process</b></td><td>How the PM's past priority write-ups score on the same rubric</td><td>Score five past write-ups, so Juno is compared with the current process and not with nothing</td><td><span class="chip todo">Not yet measured</span></td></tr>
+    <tr><td><b>PM hours per sprint</b></td><td>Time spent building the priority case today. A guardrail, not the goal.</td><td>The PM keeps a simple time log for two sprints</td><td><span class="chip todo">Not yet measured</span></td></tr>
+  </table>
+  <p class="small">Cost and adoption start at zero, so they have no baseline. We judge them against targets.</p>
+  <div class="kd">Key decision: <span>what "before" looks like. Proposed: the last six months for past work, plus two sprints of today's process, Dec 14 to Jan 8. The holidays may make that stretch lighter than usual, so we'll note it.</span></div>
+  <div class="foot"><span>Juno · final presentation (draft)</span><span>5 / 9</span></div>
+</section>
+
+<!-- 6 -->
+<section class="slide">
+  <div class="head"><span class="num c3">3</span><div><div class="eyebrow" style="color:var(--violet)">Step 3 · Set a target and a review date</div><h2>Targets, and the dates we'll check them</h2></div></div>
+  <div class="timeline">
+    <div class="tl1"><b>Baseline</b>Dec 14 to Jan 8 · Juno off</div>
+    <div class="tl2"><b>Trial</b>Jan 11 to Feb 19 · 3 sprints, 6 weekly runs</div>
+    <div class="tl3"><b>Review 1</b>Feb 26, 2027</div>
+    <div class="tl4"><b>Review 2</b>About May 28, 2027</div>
+  </div>
+  <table>
+    <tr><th class="d">Check</th><th class="d">Measure</th><th class="d">Proposed target</th></tr>
+    <tr><td><b>Review 1</b> · Adoption</td><td>Accepted without rewriting, and accepted recommendations that reach a sprint</td><td>60% or more kept, and 70% or more of accepted ones in a sprint</td></tr>
+    <tr><td><b>Review 1</b> · Quality and cost</td><td>Human eval pass rate, permission violations, PM hours</td><td>80% or more of runs pass with no permission violations, and PM hours no higher than baseline</td></tr>
+    <tr><td><b>Review 1</b> · Impact</td><td>Sprint alignment and days to ticket</td><td>Alignment up 15 points or more, and days to ticket down 25% or more</td></tr>
+    <tr><td><b>Review 2</b> · Impact</td><td>Hit rate, and workflow outcomes for shipped themes</td><td>Hit rate up 10 points or more over baseline, with the related workflow measure moving the right way</td></tr>
+  </table>
+  <div class="kd">Key decision: <span>how long to give it. The process can be judged in three sprints. Whether users use what we built needs shipped features plus 30 days of usage, so that check comes about three months later.</span></div>
+  <p class="small"><span class="chip prop">Proposed</span> We'll confirm these once the baseline is in, then keep them fixed during the trial.</p>
+  <div class="foot"><span>Juno · final presentation (draft)</span><span>6 / 9</span></div>
+</section>
+
+<!-- 7 -->
+<section class="slide">
+  <div class="head"><span class="num c4">4</span><div><div class="eyebrow" style="color:var(--blue)">Step 4 · Decide what each result means</div><h2>What we'll do with each result</h2></div></div>
+  <div class="cols">
+    <div class="col inv"><h3>Keep and expand</h3>
+      <ul><li>Review 1: 80% or more of runs pass, no permission violations, and sprint alignment is up</li><li>Review 2: hit rate is above baseline</li></ul>
+      <div class="then"><b>Then:</b> extend Juno to more PMs and transcripts. Jira writes still need confirmation.</div></div>
+    <div class="col fix"><h3>Fix and retry</h3>
+      <ul><li>Pass rate between 60% and 79%</li><li>Recommendations are accepted but sprint alignment stays flat, which means they aren't changing what the team works on</li><li>Alignment is up but hit rate is not</li></ul>
+      <div class="then"><b>Then:</b> find the weakest part, such as backlog accuracy or how themes are weighted, fix it, and run two more sprints. We'll do this once.</div></div>
+    <div class="col stop"><h3>Stop</h3>
+      <ul><li>A write without confirmation, or any send, that isn't fixed within one cycle</li><li>Pass rate below 60% after the fix cycle</li><li>No change in alignment, and hit rate no better than baseline, after the fix cycle</li></ul>
+      <div class="then"><b>Then:</b> turn Juno off. We keep the interview database, the rubric and the baseline, which are useful on their own.</div></div>
+  </div>
+  <div class="kd">Key decision: <span>where the stop line sits. Proposed: a safety failure we can't fix in one cycle, or no clear gain after one fix.</span></div>
+  <div class="foot"><span>Juno · final presentation (draft)</span><span>7 / 9</span></div>
+</section>
+
+<!-- 8 -->
+<section class="slide">
+  <div class="eyebrow">Risks to the result</div>
+  <h2>What could mislead us</h2>
+  <div class="grid3">
+    <div class="card"><h3>A high accept rate</h3><p>It could mean the PM has stopped checking closely. We pair it with rejection reasons, spot checks against the rubric, and whether accepted items change the sprint.</p></div>
+    <div class="card"><h3>Credit that isn't Juno's</h3><p>Hit rate could rise for other reasons. We compare items Juno backed with items the team chose without it in the same period, and note anything else that changed.</p></div>
+    <div class="card"><h3>Matching clients to accounts</h3><p>We have product usage by client. Hit rate still depends on matching the anonymized client IDs in the interviews to accounts, so that match is set up before the trial and limited to the people who need it.</p></div>
+    <div class="card"><h3>A small sample</h3><p>A few shipped features and a handful of clients means one release can move a number. We report counts next to percentages and treat the first hit rate as a signal, not proof.</p></div>
+    <div class="card"><h3>Model changes</h3><p>Output can shift after a provider update. We re-run the evaluation on a schedule, not only when we change something.</p></div>
+    <div class="card"><h3>Sample data so far</h3><p>The prototype's clients, quotes and scores are invented. Nothing in this deck is a result yet.</p></div>
+  </div>
+  <div class="foot"><span>Juno · final presentation (draft)</span><span>8 / 9</span></div>
+</section>
+
+<!-- 9 -->
+<section class="slide">
+  <div class="eyebrow">Decisions and next steps</div>
+  <h2>What we need to settle before we start</h2>
+  <div class="grid3">
+    <div class="card"><h3>Confirm the plan</h3>
+      <ol class="steps"><li>The one goal (step 1)</li><li>The two review dates</li><li>Targets and the stop line, once the baseline is in</li></ol></div>
+    <div class="card"><h3>Resolve open conflicts</h3>
+      <ol class="steps"><li>Who changes priorities: the control panel says Juno can at 10 or more customers, and the PRD says the PM confirms</li><li>What happens at 5 to 9 customers, which has no rule yet</li><li>Weekly or every two weeks, since the PRD says both</li></ol></div>
+    <div class="card"><h3>Get ready to run</h3>
+      <ol class="steps"><li>Set up the match between anonymized interview IDs and product accounts, with limited access</li><li>Tag each recommendation to its ticket and release so we can trace it</li><li>Start the PM time log Dec 14, and build the 20-run evaluation set with a second scorer</li></ol></div>
+  </div>
+  <p class="lead" style="margin-top:6px">Review 1 on Feb 26, 2027 tells us whether Juno works as a process. Review 2, around the end of May, tells us whether it pointed the team at things users use. Both calls are made against criteria we set beforehand.</p>
+  <div class="foot"><span>Juno · final presentation (draft)</span><span>9 / 9</span></div>
+</section>
+
+</div>
+<div class="nav"><button id="prev" aria-label="Previous slide">←</button><button id="next" aria-label="Next slide">→</button></div>
+<script>
+const deck=document.getElementById('deck'), slides=[...document.querySelectorAll('.slide')];
+function cur(){const y=deck.scrollTop+deck.clientHeight/2;let i=0;slides.forEach((s,k)=>{if(s.offsetTop<=y)i=k});return i}
+function go(n){n=Math.max(0,Math.min(slides.length-1,n));slides[n].scrollIntoView({behavior:'smooth'})}
+document.getElementById('prev').onclick=()=>go(cur()-1);
+document.getElementById('next').onclick=()=>go(cur()+1);
+document.addEventListener('keydown',e=>{
+  if(['ArrowRight','ArrowDown','PageDown',' '].includes(e.key)){e.preventDefault();go(cur()+1)}
+  if(['ArrowLeft','ArrowUp','PageUp'].includes(e.key)){e.preventDefault();go(cur()-1)}
+});
+</script>
+</body>
+</html>
