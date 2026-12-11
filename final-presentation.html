@@ -1,0 +1,410 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Is Juno worth keeping? · final presentation (draft)</title>
+<style>
+  :root{
+    --sans:"Helvetica Neue","Segoe UI",Arial,sans-serif;
+    --mono:"SF Mono",Consolas,"Liberation Mono",ui-monospace,monospace;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;height:100%}
+  body{background:#1a1c1e;overflow:hidden}
+  #stage{position:fixed;left:50%;top:50%;width:1600px;height:900px;transform-origin:center center}
+  .sheet{
+    --paper:#f2efe8; --ink:#15181b; --mute:#6a6e72; --hair:rgba(21,24,27,.28); --faint:rgba(21,24,27,.10); --acc:#cf3f1d;
+    position:absolute;inset:0;display:none;background:var(--paper);color:var(--ink);
+    font:400 22px/1.45 var(--sans);
+  }
+  .sheet.dark{--paper:#13212b; --ink:#eef0ee; --mute:#97a4ac; --hair:rgba(238,240,238,.32); --faint:rgba(238,240,238,.10); --acc:#ff6f4a}
+  .sheet.on{display:block}
+  .frame{position:absolute;inset:26px;border:1px solid var(--ink);pointer-events:none}
+  .tb{position:absolute;left:26px;right:26px;bottom:26px;height:56px;border-top:1px solid var(--ink);display:grid;grid-template-columns:1.5fr 2.4fr 1.9fr 1.5fr 130px}
+  .tb>div{padding:9px 16px 0;border-left:1px solid var(--hair);min-width:0}
+  .tb>div:first-child{border-left:0}
+  .tb small{display:block;font:500 10px/1.3 var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--mute)}
+  .tb b{display:block;font-weight:500;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .tb .no{display:flex;align-items:baseline;justify-content:center;gap:4px;padding-top:8px;font:300 32px/1 var(--sans)}
+  .tb .no span{font:500 12px var(--mono);color:var(--mute)}
+
+  .body{position:absolute;left:92px;right:92px;top:76px;bottom:116px;display:flex;flex-direction:column}
+  .tag{font:500 13px/1 var(--mono);letter-spacing:.16em;text-transform:uppercase;color:var(--mute);display:flex;gap:12px;align-items:center}
+  .tag i{width:10px;height:10px;background:var(--acc);flex:none}
+  h1,h2,h3,p{margin:0}
+  h2{font:300 56px/1.1 var(--sans);letter-spacing:-.015em;margin-top:20px;max-width:1300px}
+  .m{font-family:var(--mono);font-size:13px;letter-spacing:.14em;text-transform:uppercase;color:var(--mute)}
+  .acc{color:var(--acc)}
+  .mute{color:var(--mute)}
+  .note{font-size:17px;color:var(--mute);max-width:1100px}
+  .grow{flex:1}
+  .hatch{background-image:repeating-linear-gradient(135deg,transparent 0 6px,var(--hair) 6px 7px)}
+  ul.l{list-style:none;margin:0;padding:0}
+  ul.l li{border-top:1px solid var(--hair);padding:9px 0;font-size:19px;line-height:1.35}
+
+  /* 01 cover */
+  .cover{display:grid;grid-template-columns:1fr 440px;gap:40px;height:100%}
+  .cover h1{font:300 150px/.96 var(--sans);letter-spacing:-.035em;margin-top:44px}
+  .cover .sub{font-size:28px;line-height:1.35;max-width:760px;margin-top:38px;color:var(--mute)}
+  .cover .left{display:flex;flex-direction:column}
+  .status{display:flex;gap:14px;align-items:flex-start;font-size:17px;max-width:720px}
+  .status i{width:10px;height:10px;background:var(--acc);margin-top:8px;flex:none}
+  svg text{font-family:var(--mono);font-size:12px;letter-spacing:.08em;fill:var(--ink)}
+
+  /* 02 gap */
+  .three{display:grid;grid-template-columns:repeat(3,1fr);gap:44px}
+  .three .c{border-top:1px solid var(--ink);padding-top:16px}
+  .three .n{font:300 44px/1 var(--sans)}
+  .three h3{font:500 24px/1.25 var(--sans);margin:14px 0 8px}
+  .three p{font-size:19px;color:var(--mute)}
+
+  /* 03 plan */
+  .plan{display:grid;grid-template-columns:repeat(5,1fr);border:3px solid var(--ink);height:226px;margin-top:38px}
+  .room{position:relative;padding:20px 84px 0 22px;border-right:3px solid var(--ink)}
+  .room:last-child{border-right:0;padding-right:22px}
+  .room .m{font-size:12px}
+  .room h3{font:400 28px/1.15 var(--sans);margin:10px 0 8px}
+  .room p{font-size:16px;line-height:1.35;color:var(--mute)}
+  .room:not(:last-child)::after{content:"";position:absolute;right:-6px;top:calc(50% - 32px);width:9px;height:64px;background:var(--paper)}
+  .room:not(:last-child)::before{content:"";position:absolute;right:0;top:calc(50% - 32px);width:64px;height:64px;border:1px solid var(--ink);border-right:0;border-radius:0 0 0 64px}
+  .room.gate::before{border-color:var(--acc);border-width:2px}
+  .dims{display:grid;grid-template-columns:repeat(5,1fr);margin-top:26px}
+  .dim{position:relative;border-top:1px solid var(--ink);margin:0 10px;padding-top:12px;text-align:center;font:500 13px/1.4 var(--mono);letter-spacing:.1em;text-transform:uppercase}
+  .dim::before,.dim::after{content:"";position:absolute;top:-1px;width:18px;height:1px;background:var(--ink);transform:rotate(-45deg)}
+  .dim::before{left:-9px}.dim::after{right:-9px}
+  .dim span{display:block;text-transform:none;letter-spacing:0;font:400 16px/1.35 var(--sans);color:var(--mute);margin-top:4px}
+
+  /* 04 goal */
+  .goal{font:300 76px/1.1 var(--sans);letter-spacing:-.02em;max-width:1340px;margin-top:40px}
+  .goal em{font-style:normal;color:var(--acc)}
+  .two{display:grid;grid-template-columns:1fr 1fr;gap:60px}
+  .two .c{border-top:1px solid var(--ink);padding-top:14px}
+  .two p{font-size:20px;margin-top:8px}
+
+  /* 05 section */
+  .sec{margin-top:26px;border-bottom:1px solid var(--ink)}
+  .lvl{display:grid;grid-template-columns:96px 300px 1fr 270px;gap:26px;align-items:center;border-top:1px solid var(--ink);padding:18px 0;min-height:118px}
+  .lvl .mk{width:52px;height:52px;border:1px solid var(--ink);border-radius:50%;display:grid;place-items:center;font:500 15px var(--mono);position:relative;background:var(--paper)}
+  .lvl .mk::after{content:"";position:absolute;left:52px;top:50%;width:44px;height:1px;background:var(--ink)}
+  .lvl h3{font:400 32px/1.1 var(--sans)}
+  .lvl h3 small{display:block;font:500 12px/1.4 var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--mute);margin-top:6px}
+  .lvl p{font-size:19px;line-height:1.38}
+  .lvl .src{font:500 12px/1.6 var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--mute)}
+  .ground{border-top:5px solid var(--acc);display:flex;justify-content:space-between;padding:7px 0 7px 122px;font:500 12px var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--acc)}
+  .lvl.below{border-top:0;padding-left:0}
+  .lvl.below .mk{background:var(--paper)}
+
+  /* 06 measures */
+  .four{display:grid;grid-template-columns:repeat(4,1fr);margin-top:30px;border-top:1px solid var(--ink);flex:1}
+  .four .c{padding:18px 26px 0 0;border-right:1px solid var(--hair);margin-right:26px;display:flex;flex-direction:column}
+  .four .c:last-child{border-right:0;margin-right:0;padding-right:0}
+  .four h3{font:300 46px/1 var(--sans);margin:10px 0 14px}
+  .four p{font-size:18px;line-height:1.4;color:var(--mute);min-height:128px}
+  .four .m{margin:6px 0 4px}
+  .four ul.l li{font-size:18px}
+
+  /* 07 baseline */
+  table{border-collapse:collapse;width:100%;margin-top:24px}
+  th{font:500 12px var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--mute);text-align:left;padding:0 18px 10px 0}
+  td{border-top:1px solid var(--ink);padding:13px 18px 13px 0;vertical-align:top;font-size:19px;line-height:1.35}
+  td.k{font-weight:500;font-size:22px;white-space:nowrap}
+  td .mute{font-size:17px}
+  td.v{padding-right:0;width:190px}
+  .blank{height:46px;border:1px solid var(--ink);display:grid;place-items:center;font:500 11px var(--mono);letter-spacing:.12em;text-transform:uppercase}
+  .blank span{background:var(--paper);padding:2px 8px}
+
+  /* 08 schedule */
+  .tl{position:relative;height:150px;margin-top:34px}
+  .tl .base{position:absolute;left:0;right:0;top:70px;height:1px;background:var(--ink)}
+  .tl .bar{position:absolute;top:62px;height:17px;border:1px solid var(--ink)}
+  .tl .bar.solid{background:var(--ink)}
+  .tl .dash{position:absolute;top:70px;height:0;border-top:1px dashed var(--ink)}
+  .tl .tk{position:absolute;top:52px;width:1px;height:37px;background:var(--ink)}
+  .tl .rv{position:absolute;top:57px;width:27px;height:27px;border-radius:50%;background:var(--acc);margin-left:-13px}
+  .tl .lab{position:absolute;top:8px;font:500 13px/1.3 var(--mono);letter-spacing:.12em;text-transform:uppercase;white-space:nowrap}
+  .tl .dt{position:absolute;top:100px;font-size:17px;line-height:1.3;color:var(--mute);white-space:nowrap}
+  .tl .r{transform:translateX(-100%)}
+  .rev{display:grid;grid-template-columns:1.25fr 1fr;gap:60px;margin-top:6px}
+  .rev h3{font:400 28px/1.2 var(--sans);margin:6px 0 10px}
+
+  /* 09 rules */
+  .rules{display:grid;grid-template-columns:repeat(3,1fr);gap:44px;margin-top:34px}
+  .rules .bar{height:12px;border:1px solid var(--ink)}
+  .rules .keep .bar{background:var(--ink)}
+  .rules .stop .bar{background:var(--acc);border-color:var(--acc)}
+  .rules h3{font:300 44px/1.1 var(--sans);margin:18px 0 12px}
+  .rules .then{margin-top:16px;font-size:18px;line-height:1.4;color:var(--mute)}
+  .rules .then b{color:var(--ink);font-weight:500}
+
+  /* 10 notes */
+  .notes{display:grid;grid-template-columns:repeat(3,1fr);gap:8px 44px;margin-top:30px}
+  .notes .c{border-top:1px solid var(--ink);padding:14px 0 18px;display:grid;grid-template-columns:44px 1fr}
+  .notes .n{font:500 14px/1.9 var(--mono);color:var(--acc)}
+  .notes h3{font:500 22px/1.3 var(--sans);margin-bottom:6px}
+  .notes p{font-size:18px;line-height:1.4;color:var(--mute)}
+
+  /* 11 ask */
+  .ask{font:300 62px/1.12 var(--sans);letter-spacing:-.015em;max-width:1300px;margin-top:30px}
+  .ask3{display:grid;grid-template-columns:repeat(3,1fr);gap:44px}
+  .ask3 .c{border-top:1px solid var(--ink);padding-top:14px}
+  .ask3 p{font-size:20px;margin-top:8px}
+  .ask3 ul.l{margin-top:8px}
+  .ask3 ul.l li{font-size:18px}
+  .ask3 ul.l li:first-child{border-top:0}
+
+  .nav{position:fixed;right:14px;bottom:12px;display:flex;gap:6px;z-index:5;opacity:.55}
+  .nav:hover{opacity:1}
+  .nav button{border:1px solid rgba(255,255,255,.4);background:rgba(20,22,24,.7);color:#fff;font:500 12px var(--mono);padding:6px 11px;cursor:pointer}
+
+  @page{size:1600px 900px;margin:0}
+  @media print{
+    body{overflow:visible;background:none}
+    #stage{position:static;transform:none!important;width:auto;height:auto}
+    .sheet{display:block;position:relative;inset:auto;width:1600px;height:900px;page-break-after:always;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+    .nav{display:none}
+  }
+</style>
+</head>
+<body>
+<div id="stage">
+
+<!-- 01 -->
+<section class="sheet" data-t="Cover" data-s="Final presentation · Module 6">
+  <div class="body"><div class="cover">
+    <div class="left">
+      <div class="tag"><i></i>Juno · an AI assistant for product managers</div>
+      <h1>Is Juno worth keeping?</h1>
+      <p class="sub">A plan to find out, and the evidence that would settle the question.</p>
+      <div class="grow"></div>
+      <div class="status"><i></i><p><b style="font-weight:500">This is a plan.</b> Nothing has been measured yet. No baselines are recorded, no real Juno runs have been scored, and the prototype ran on sample data.</p></div>
+    </div>
+    <svg viewBox="0 0 440 700" width="440" height="700" aria-hidden="true">
+      <g stroke="var(--ink)" fill="none" stroke-width="1">
+        <line x1="60" y1="110" x2="300" y2="110"/><line x1="60" y1="250" x2="300" y2="250"/><line x1="60" y1="390" x2="300" y2="390"/>
+        <line x1="90" y1="110" x2="90" y2="530"/><line x1="270" y1="110" x2="270" y2="530"/>
+        <line x1="60" y1="660" x2="300" y2="660" stroke-dasharray="5 5"/><line x1="60" y1="530" x2="60" y2="660" stroke-dasharray="5 5"/><line x1="300" y1="530" x2="300" y2="660" stroke-dasharray="5 5"/>
+        <g><line x1="300" y1="110" x2="352" y2="110"/><circle cx="366" cy="110" r="14"/></g>
+        <g><line x1="300" y1="250" x2="352" y2="250"/><circle cx="366" cy="250" r="14"/></g>
+        <g><line x1="300" y1="390" x2="352" y2="390"/><circle cx="366" cy="390" r="14"/></g>
+        <g><line x1="300" y1="600" x2="352" y2="600"/><circle cx="366" cy="600" r="14"/></g>
+      </g>
+      <line x1="20" y1="530" x2="440" y2="530" stroke="var(--acc)" stroke-width="5"/>
+      <g text-anchor="middle"><text x="366" y="114">03</text><text x="366" y="254">02</text><text x="366" y="394">01</text><text x="366" y="604">00</text></g>
+      <text x="100" y="180">IMPROVED</text><text x="100" y="320">USED</text><text x="100" y="460">BUILT</text><text x="100" y="600">SAID</text>
+      <text x="440" y="516" text-anchor="end" style="fill:var(--acc)">WHAT USERS DO</text><text x="440" y="554" text-anchor="end" style="fill:var(--acc)">WHAT USERS SAY</text>
+    </svg>
+  </div></div>
+</section>
+
+<!-- 02 -->
+<section class="sheet" data-t="The gap" data-s="The case">
+  <div class="body">
+    <div class="tag"><i></i>The gap</div>
+    <h2>We don't yet know how much of our work traces back to what users asked for.</h2>
+    <div class="grow"></div>
+    <div class="three">
+      <div class="c"><div class="n">1</div><h3>Interviews are read by hand</h3><p>Before each sprint planning, someone rereads the notes, groups what came up, and checks it against the backlog.</p></div>
+      <div class="c"><div class="n">2</div><h3>The link gets lost</h3><p>Once a ticket is in the backlog, the clients and quotes behind it are rarely attached to it.</p></div>
+      <div class="c"><div class="n">3</div><h3>We don't check afterward</h3><p>When a feature ships, we don't routinely look at whether the clients who asked for it use it.</p></div>
+    </div>
+    <p class="note" style="margin-top:30px">This describes our process as we understand it today. The baseline on sheet 07 puts numbers on it.</p>
+  </div>
+</section>
+
+<!-- 03 -->
+<section class="sheet" data-t="How Juno works" data-s="The case">
+  <div class="body">
+    <div class="tag"><i></i>The proposal</div>
+    <h2>Juno does the groundwork each week. The PM makes the call.</h2>
+    <div class="plan">
+      <div class="room"><div class="m">A</div><h3>Interviews</h3><p>Anonymized transcripts. New feedback only.</p></div>
+      <div class="room"><div class="m">B</div><h3>Themes</h3><p>What came up, and how many different clients raised it.</p></div>
+      <div class="room gate"><div class="m">C</div><h3>Proposals</h3><p>A priority change, with quotes, score and open questions.</p></div>
+      <div class="room"><div class="m">D</div><h3>PM review</h3><p>Accept or reject each one, once a week.</p></div>
+      <div class="room"><div class="m">E</div><h3>Sprint</h3><p>Accepted changes go into Jira and planning.</p></div>
+    </div>
+    <div class="dims">
+      <div class="dim" style="grid-column:1 / 4">Juno reads and drafts<span>Runs on its own, one pass a week. It skips backend and maintenance tickets.</span></div>
+      <div class="dim acc" style="grid-column:4">PM confirms<span>No Jira write without it.</span></div>
+      <div class="dim" style="grid-column:5">Team builds<span>Sending is blocked for Juno.</span></div>
+    </div>
+    <div class="grow"></div>
+    <p class="note">The prototype tested one assumption: a PM can judge a proposal quickly when the evidence, the ticket and the tradeoff sit on one card. It ran on invented data. See it at janisancar.github.io/junoassociatepm/02-prototype/juno-prototype.html</p>
+  </div>
+</section>
+
+<!-- 04 -->
+<section class="sheet dark" data-t="The goal" data-s="Step 1 · Name the goal">
+  <div class="body">
+    <div class="tag"><i></i>Step 1 · Name the goal</div>
+    <p class="goal">The team works on the things that matter most to users, and we can confirm it from <em>what users do</em>.</p>
+    <div class="grow"></div>
+    <div class="two">
+      <div class="c"><div class="m">What this rules in</div><p>Evidence from behavior: what goes into a sprint, what the clients who asked for a feature do once it ships, and whether their workflow improves.</p></div>
+      <div class="c"><div class="m">What this rules out</div><p>Surveys as proof. And time saved as the goal: it's a check that Juno isn't adding work, not the reason to keep it.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- 05 -->
+<section class="sheet" data-t="Say and do" data-s="Standard of proof">
+  <div class="body">
+    <div class="tag"><i></i>Standard of proof</div>
+    <h2>Interviews tell Juno what to look for. Behavior tells us whether it was right.</h2>
+    <div class="sec">
+      <div class="lvl"><div class="mk">03</div><h3>Improved<small>Workflow outcomes</small></h3><p>For themes we shipped, the related workflow gets better in the product, for example fewer review rounds per submittal.</p><div class="src">Product data<br>Checked at review 2</div></div>
+      <div class="lvl"><div class="mk">02</div><h3>Used<small>Hit rate</small></h3><p>Share of shipped features that the clients who asked for them use within 30 days.</p><div class="src">Product usage by client<br>Checked at review 2</div></div>
+      <div class="lvl"><div class="mk">01</div><h3>Built<small>Sprint alignment</small></h3><p>Share of sprint work backed by 3 or more different clients.</p><div class="src">Jira and interview notes<br>Checked at review 1</div></div>
+      <div class="ground"><span>Above this line: what users do</span><span>Below: what users say</span></div>
+      <div class="lvl below hatch"><div class="mk">00</div><h3 style="background:var(--paper);padding:4px 8px;justify-self:start">Said<small>Input only</small></h3><p style="background:var(--paper);padding:4px 8px">Discovery interviews. Juno reads them, but we don't use more stated opinion to judge it.</p><div class="src" style="background:var(--paper);padding:4px 8px;justify-self:start">Interview transcripts</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- 06 -->
+<section class="sheet" data-t="Four measures" data-s="Measures">
+  <div class="body">
+    <div class="tag"><i></i>What we'll measure</div>
+    <h2>The four measures we already use, adapted for an AI feature.</h2>
+    <div class="four">
+      <div class="c"><div class="m">01</div><h3>Adoption</h3><p>Usage alone can hide heavy rewriting, so we look at how much of the output people keep.</p><div class="m">For Juno</div><ul class="l"><li>Proposals the PM accepts without rewriting</li><li>Accepted proposals that reach a sprint</li></ul></div>
+      <div class="c"><div class="m">02</div><h3>Quality</h3><p>Output can get worse after a model update, even when we release nothing. The human evaluation runs on a schedule.</p><div class="m">For Juno</div><ul class="l"><li>Human eval pass rate, from the rubric</li><li>Re-run every fourth weekly run, and after any model, prompt or data change</li></ul></div>
+      <div class="c"><div class="m">03</div><h3>Cost</h3><p>Each run has a token cost, and checking the output takes someone's time. Both count.</p><div class="m">For Juno</div><ul class="l"><li>Model cost per weekly run</li><li>PM minutes spent checking it</li></ul></div>
+      <div class="c"><div class="m">04</div><h3>Impact</h3><p>The comparison is how the work was done before the AI, so we record a baseline first. We use behavior, not surveys.</p><div class="m">For Juno</div><ul class="l"><li>Sprint alignment</li><li>Hit rate</li><li>Workflow outcomes</li></ul></div>
+    </div>
+  </div>
+</section>
+
+<!-- 07 -->
+<section class="sheet" data-t="Baseline" data-s="Step 2 · Record a baseline">
+  <div class="body">
+    <div class="tag"><i></i>Step 2 · Record a baseline</div>
+    <h2>Before the trial, we measure how we work today.</h2>
+    <table>
+      <tr><th>Measure</th><th>What "before" means</th><th>Where it comes from</th><th>Value</th></tr>
+      <tr><td class="k">Sprint alignment</td><td>Share of work in the last six months backed by 3 or more different clients</td><td class="mute">Closed sprint items matched to interview notes</td><td class="v"><div class="blank hatch"><span>To be measured</span></div></td></tr>
+      <tr><td class="k">Hit rate</td><td>Share of features shipped in the last six months that the clients who asked used within 30 days</td><td class="mute">Jira ship dates and product usage by client</td><td class="v"><div class="blank hatch"><span>To be measured</span></div></td></tr>
+      <tr><td class="k">Days to ticket</td><td>For themes raised by 5 or more clients, days until a ticket entered a sprint</td><td class="mute">Jira and interview notes</td><td class="v"><div class="blank hatch"><span>To be measured</span></div></td></tr>
+      <tr><td class="k">Quality today</td><td>How the PM's past priority write-ups score on the same rubric</td><td class="mute">Five past write-ups, scored by two people</td><td class="v"><div class="blank hatch"><span>To be measured</span></div></td></tr>
+      <tr><td class="k">PM hours per sprint</td><td>Time spent building the priority case today. A guardrail, not the goal.</td><td class="mute">A simple time log for two sprints</td><td class="v"><div class="blank hatch"><span>To be measured</span></div></td></tr>
+    </table>
+    <div class="grow"></div>
+    <p class="note"><b style="font-weight:500;color:var(--ink)">Proposed window:</b> the last six months for past work, plus two sprints of today's process, Dec 14 to Jan 8. That stretch includes the holidays, so we'll note it when we read the numbers.</p>
+  </div>
+</section>
+
+<!-- 08 -->
+<section class="sheet" data-t="Schedule and targets" data-s="Step 3 · Target and review date">
+  <div class="body">
+    <div class="tag"><i></i>Step 3 · Set a target and a review date</div>
+    <h2>Two reviews: one for the process, one for the outcome.</h2>
+    <div class="tl">
+      <div class="base"></div>
+      <div class="bar hatch" style="left:0;width:15.2%"></div>
+      <div class="bar solid" style="left:17%;width:23.6%"></div>
+      <div class="dash" style="left:45%;width:54%"></div>
+      <div class="tk" style="left:0"></div><div class="tk" style="left:15.2%"></div><div class="tk" style="left:17%"></div><div class="tk" style="left:40.6%"></div>
+      <div class="rv" style="left:45%"></div><div class="rv" style="left:99.2%"></div>
+      <div class="lab" style="left:0">Baseline</div><div class="dt" style="left:0">Dec 14 to Jan 8<br>Juno off</div>
+      <div class="lab" style="left:17%">Trial</div><div class="dt" style="left:17%">Jan 11 to Feb 19<br>3 sprints, 6 weekly runs</div>
+      <div class="lab acc" style="left:43.6%">Review 1</div><div class="dt" style="left:43.6%">Feb 26, 2027</div>
+      <div class="lab mute" style="left:60%">Features ship, then 30 days of use</div>
+      <div class="lab acc r" style="left:100%">Review 2</div><div class="dt r" style="left:100%">About May 28, 2027</div>
+    </div>
+    <div class="grow"></div>
+    <div class="rev">
+      <div><div class="m">Review 1</div><h3>Does Juno work as a process?</h3>
+        <ul class="l"><li>80% or more of scored runs pass the rubric, with no permission violations</li><li>60% or more of proposals accepted without rewriting, and 70% or more of those reach a sprint</li><li>Sprint alignment up 15 points or more, and days to ticket down 25% or more</li><li>PM hours no higher than baseline</li></ul></div>
+      <div><div class="m">Review 2</div><h3>Did it point us at things users use?</h3>
+        <ul class="l"><li>Hit rate up 10 points or more over baseline</li><li>The related workflow measure moves the right way</li></ul>
+        <p class="note" style="margin-top:14px">All targets are proposals. We confirm them when the baseline is in, then hold them fixed.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- 09 -->
+<section class="sheet" data-t="Decision rules" data-s="Step 4 · What each result means">
+  <div class="body">
+    <div class="tag"><i></i>Step 4 · Decide what each result means</div>
+    <h2>We agree now what we'll do with each result.</h2>
+    <div class="grow"></div>
+    <div class="rules">
+      <div class="keep"><div class="bar"></div><h3>Keep and expand</h3>
+        <ul class="l"><li>Review 1: the rubric and safety targets are met, and sprint alignment is up</li><li>Review 2: hit rate is above baseline</li></ul>
+        <p class="then"><b>Then:</b> extend Juno to more PMs and transcripts. Jira writes still need confirmation.</p></div>
+      <div class="fix"><div class="bar hatch"></div><h3>Fix and retry</h3>
+        <ul class="l"><li>Pass rate between 60% and 79%</li><li>Proposals are accepted but sprint alignment stays flat</li><li>Alignment is up but hit rate is not</li></ul>
+        <p class="then"><b>Then:</b> find the weakest part, fix it, and run two more sprints. We do this once.</p></div>
+      <div class="stop"><div class="bar"></div><h3>Stop</h3>
+        <ul class="l"><li>A write without confirmation, or any send, that isn't fixed within one cycle</li><li>Pass rate below 60% after the fix cycle</li><li>No change in alignment or hit rate after the fix cycle</li></ul>
+        <p class="then"><b>Then:</b> turn Juno off, and keep the interview database, the rubric and the baseline.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- 10 -->
+<section class="sheet" data-t="Notes" data-s="Risks to the result">
+  <div class="body">
+    <div class="tag"><i></i>General notes</div>
+    <h2>What could mislead us.</h2>
+    <div class="grow"></div>
+    <div class="notes">
+      <div class="c"><div class="n">01</div><div><h3>A high accept rate</h3><p>It could mean the PM has stopped checking closely. We pair it with rejection reasons, spot checks against the rubric, and whether accepted items change the sprint.</p></div></div>
+      <div class="c"><div class="n">02</div><div><h3>Credit that isn't Juno's</h3><p>Hit rate could rise for other reasons. We compare items Juno backed with items the team chose without it in the same period.</p></div></div>
+      <div class="c"><div class="n">03</div><div><h3>Matching clients to accounts</h3><p>We have product usage by client. Hit rate still depends on matching anonymized interview IDs to accounts, with access limited to the people who need it.</p></div></div>
+      <div class="c"><div class="n">04</div><div><h3>A small sample</h3><p>A few shipped features and a handful of clients means one release can move a number. We report counts next to percentages.</p></div></div>
+      <div class="c"><div class="n">05</div><div><h3>Model changes</h3><p>Output can shift after a provider update. The evaluation re-runs on a schedule, not only when we change something.</p></div></div>
+      <div class="c"><div class="n">06</div><div><h3>Rules still open in the spec</h3><p>Three are unsettled: who changes priorities, what happens at 5 to 9 customers, and weekly versus every two weeks. They need answers before the first run.</p></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- 11 -->
+<section class="sheet dark" data-t="Conclusion" data-s="Close">
+  <div class="body">
+    <div class="tag"><i></i>Conclusion</div>
+    <p class="ask">We don't know yet whether Juno is worth keeping. We know how we'll find out, and when.</p>
+    <div class="grow"></div>
+    <div class="ask3">
+      <div class="c"><div class="m">Judged on behavior</div><p>What goes into sprints, what the clients who asked for a feature use, and whether their workflow improves. No surveys.</p></div>
+      <div class="c"><div class="m">Compared with today</div><p>A baseline of the current process, recorded before Juno changes anything.</p></div>
+      <div class="c"><div class="m">Decided by rules set in advance</div><p>Keep, fix or stop, with the stop line agreed before the first run.</p></div>
+    </div>
+    <p class="note" style="margin-top:34px">Review 1, the process: Feb 26, 2027. Review 2, the outcome: about May 28, 2027.</p>
+  </div>
+</section>
+
+</div>
+<div class="nav"><button id="prev" aria-label="Previous sheet">←</button><button id="next" aria-label="Next sheet">→</button></div>
+<script>
+const stage=document.getElementById('stage'), sheets=[...document.querySelectorAll('.sheet')];
+const pad=n=>String(n).padStart(2,'0');
+sheets.forEach((s,i)=>{
+  const f=document.createElement('div'); f.className='frame'; s.appendChild(f);
+  const tb=document.createElement('div'); tb.className='tb';
+  tb.innerHTML=`<div><small>Project</small><b>Juno</b></div>
+    <div><small>Sheet</small><b>${s.dataset.t}</b></div>
+    <div><small>Section</small><b>${s.dataset.s}</b></div>
+    <div><small>Status</small><b>Draft · Dec 2026</b></div>
+    <div class="no">${pad(i+1)}<span>/${pad(sheets.length)}</span></div>`;
+  s.appendChild(tb);
+});
+let cur=0;
+function show(n){cur=Math.max(0,Math.min(sheets.length-1,n));sheets.forEach((s,i)=>s.classList.toggle('on',i===cur));history.replaceState(null,'','#'+(cur+1))}
+function fit(){const k=Math.min(innerWidth/1600,innerHeight/900);stage.style.transform=`translate(-50%,-50%) scale(${k})`}
+window.go=show;
+addEventListener('resize',fit);
+document.getElementById('prev').onclick=()=>show(cur-1);
+document.getElementById('next').onclick=()=>show(cur+1);
+addEventListener('keydown',e=>{
+  if(['ArrowRight','ArrowDown','PageDown',' ','Enter'].includes(e.key)){e.preventDefault();show(cur+1)}
+  if(['ArrowLeft','ArrowUp','PageUp','Backspace'].includes(e.key)){e.preventDefault();show(cur-1)}
+  if(e.key==='Home')show(0); if(e.key==='End')show(sheets.length-1);
+});
+addEventListener('beforeprint',()=>sheets.forEach(s=>s.classList.add('on')));
+addEventListener('afterprint',()=>show(cur));
+fit(); show((parseInt(location.hash.slice(1))||1)-1);
+</script>
+</body>
+</html>
