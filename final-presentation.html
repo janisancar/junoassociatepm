@@ -148,6 +148,7 @@
   .ask{font:300 62px/1.12 var(--sans);letter-spacing:-.015em;max-width:1300px;margin-top:30px}
   .ask3{display:grid;grid-template-columns:repeat(3,1fr);gap:44px}
   .ask3 .c{border-top:1px solid var(--ink);padding-top:14px}
+  .ask3 p{font-size:20px;margin-top:8px}
   .ask3 ul.l{margin-top:8px}
   .ask3 ul.l li{font-size:18px}
   .ask3 ul.l li:first-child{border-top:0}
@@ -174,7 +175,7 @@
     <div class="left">
       <div class="tag"><i></i>Juno · an AI assistant for product managers</div>
       <h1>Is Juno worth keeping?</h1>
-      <p class="sub">The case for a three-sprint trial, and the evidence that would settle the question.</p>
+      <p class="sub">A plan to find out, and the evidence that would settle the question.</p>
       <div class="grow"></div>
       <div class="status"><i></i><p><b style="font-weight:500">This is a plan.</b> Nothing has been measured yet. No baselines are recorded, no real Juno runs have been scored, and the prototype ran on sample data.</p></div>
     </div>
@@ -229,7 +230,7 @@
       <div class="dim" style="grid-column:5">Team builds<span>Sending is blocked for Juno.</span></div>
     </div>
     <div class="grow"></div>
-    <p class="note">The prototype tested one assumption: a PM can judge a proposal quickly when the evidence, the ticket and the tradeoff sit on one card. It ran on invented data.</p>
+    <p class="note">The prototype tested one assumption: a PM can judge a proposal quickly when the evidence, the ticket and the tradeoff sit on one card. It ran on invented data. See it at janisancar.github.io/junoassociatepm/02-prototype/juno-prototype.html</p>
   </div>
 </section>
 
@@ -354,22 +355,23 @@
       <div class="c"><div class="n">03</div><div><h3>Matching clients to accounts</h3><p>We have product usage by client. Hit rate still depends on matching anonymized interview IDs to accounts, with access limited to the people who need it.</p></div></div>
       <div class="c"><div class="n">04</div><div><h3>A small sample</h3><p>A few shipped features and a handful of clients means one release can move a number. We report counts next to percentages.</p></div></div>
       <div class="c"><div class="n">05</div><div><h3>Model changes</h3><p>Output can shift after a provider update. The evaluation re-runs on a schedule, not only when we change something.</p></div></div>
-      <div class="c"><div class="n">06</div><div><h3>Sample data so far</h3><p>The prototype's clients, quotes and scores are invented. Nothing in this deck is a result.</p></div></div>
+      <div class="c"><div class="n">06</div><div><h3>Rules still open in the spec</h3><p>Three are unsettled: who changes priorities, what happens at 5 to 9 customers, and weekly versus every two weeks. They need answers before the first run.</p></div></div>
     </div>
   </div>
 </section>
 
 <!-- 11 -->
-<section class="sheet dark" data-t="The ask" data-s="Decision">
+<section class="sheet dark" data-t="Conclusion" data-s="Close">
   <div class="body">
-    <div class="tag"><i></i>What we're asking for</div>
-    <p class="ask">Approve a baseline and a three-sprint trial, with the stop rule agreed in advance.</p>
+    <div class="tag"><i></i>Conclusion</div>
+    <p class="ask">We don't know yet whether Juno is worth keeping. We know how we'll find out, and when.</p>
     <div class="grow"></div>
     <div class="ask3">
-      <div class="c"><div class="m">Decide before we start</div><ul class="l"><li>Who changes priorities. The control panel says Juno can at 10 or more customers. The PRD says the PM confirms.</li><li>What happens at 5 to 9 customers, which has no rule yet</li><li>Weekly or every two weeks. The PRD says both.</li></ul></div>
-      <div class="c"><div class="m">Set up</div><ul class="l"><li>The match between anonymized interview IDs and product accounts</li><li>A tag from each proposal to its ticket and release</li><li>The PM time log, from Dec 14</li><li>A 20-run evaluation set and a second scorer</li></ul></div>
-      <div class="c"><div class="m">What we keep either way</div><ul class="l"><li>A database of what clients said, by theme</li><li>A rubric for judging priority calls</li><li>A baseline for how well our work follows users</li></ul><p class="note" style="margin-top:14px">Review 1: Feb 26, 2027. Review 2: about May 28, 2027.</p></div>
+      <div class="c"><div class="m">Judged on behavior</div><p>What goes into sprints, what the clients who asked for a feature use, and whether their workflow improves. No surveys.</p></div>
+      <div class="c"><div class="m">Compared with today</div><p>A baseline of the current process, recorded before Juno changes anything.</p></div>
+      <div class="c"><div class="m">Decided by rules set in advance</div><p>Keep, fix or stop, with the stop line agreed before the first run.</p></div>
     </div>
+    <p class="note" style="margin-top:34px">Review 1, the process: Feb 26, 2027. Review 2, the outcome: about May 28, 2027.</p>
   </div>
 </section>
 
